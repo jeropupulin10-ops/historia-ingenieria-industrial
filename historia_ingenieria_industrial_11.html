@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Historia de la Ingeniería Industrial — Masterclass</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;1,8..60,300&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{display:flex;height:100vh;overflow:hidden;background:#0f0e0c;color:#e8e0d0;font-family:"Source Serif 4",Georgia,serif}
+
+/* SIDEBAR */
+#sidebar{width:300px;min-width:300px;background:#15130f;border-right:1px solid #2a2520;display:flex;flex-direction:column;transition:width .3s,min-width .3s;overflow:hidden}
+#sidebar.closed{width:0;min-width:0}
+.sb-header{padding:28px 20px 18px;border-bottom:1px solid #2a2520;flex-shrink:0}
+.sb-title{font-family:"Playfair Display",serif;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#c9a84c;margin-bottom:4px}
+.sb-sub{font-size:11px;color:#4a4030;letter-spacing:.04em}
+.sb-list{flex:1;overflow-y:auto;padding:8px 0}
+.sb-list::-webkit-scrollbar{width:3px}
+.sb-list::-webkit-scrollbar-thumb{background:#2a2520}
+.nav-btn{width:100%;background:none;border:none;border-left:3px solid transparent;cursor:pointer;padding:10px 20px;text-align:left;display:flex;align-items:flex-start;gap:10px;transition:background .15s,border-color .15s;color:#7a6a50;font-family:"Source Serif 4",serif;font-size:12px;line-height:1.5;white-space:normal}
+.nav-btn:hover{background:#1e1b16;color:#c8bfae}
+.nav-btn.active{background:#1e1b16;border-left-color:#c9a84c;color:#e8e0d0}
+.nav-btn span{display:block}
+
+/* MAIN */
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+#topbar{display:flex;align-items:center;gap:16px;padding:18px 40px;border-bottom:1px solid #2a2520;flex-shrink:0}
+#toggle-btn{background:none;border:1px solid #2a2520;color:#5a5040;width:32px;height:32px;border-radius:6px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:border-color .15s,color .15s;flex-shrink:0}
+#toggle-btn:hover{border-color:#c9a84c;color:#c9a84c}
+.top-label{font-family:"Playfair Display",serif;font-size:13px;color:#4a4030}
+#top-chapter{font-family:"Playfair Display",serif;font-size:13px;color:#c9a84c;margin-left:auto;white-space:nowrap}
+
+#content{flex:1;overflow-y:auto;padding:56px 80px 80px}
+#content::-webkit-scrollbar{width:5px}
+#content::-webkit-scrollbar-thumb{background:#2a2520;border-radius:3px}
+
+.chapter{max-width:760px}
+.ch-hero{margin-bottom:48px;padding-bottom:36px;border-bottom:1px solid #2a2520}
+.ch-emoji{font-size:44px;margin-bottom:16px}
+.ch-num{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:#c9a84c;margin-bottom:8px}
+.ch-hero h1{font-family:"Playfair Display",serif;font-size:34px;font-weight:700;line-height:1.2;color:#f0e8d8}
+.ch-body h2{font-family:"Playfair Display",serif;font-size:24px;font-weight:700;color:#f0e8d8;margin:44px 0 18px;padding-bottom:10px;border-bottom:1px solid #2a2520}
+.ch-body h3{font-family:"Playfair Display",serif;font-size:18px;font-weight:400;font-style:italic;color:#c9a84c;margin:32px 0 14px}
+.ch-body p{font-size:16.5px;line-height:1.88;color:#b8b0a0;margin-bottom:14px;font-weight:300}
+.ch-body strong{color:#e0d8c8;font-weight:600}
+.ch-body ul,.ch-body ol{margin:14px 0 22px 22px}
+.ch-body li{font-size:15.5px;line-height:1.8;color:#a8a090;margin-bottom:7px;font-weight:300}
+.tbl-wrap{overflow-x:auto;margin:28px 0}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{background:#1e1b16;color:#c9a84c;padding:11px 14px;text-align:left;font-weight:600;letter-spacing:.03em;border-bottom:2px solid #2a2520}
+td{padding:9px 14px;border-bottom:1px solid #1e1b16;color:#a0988a;line-height:1.5}
+tr:hover td{background:#15130f}
+
+/* FOOTER NAV */
+#footnav{display:flex;justify-content:space-between;align-items:center;padding:24px 80px;border-top:1px solid #2a2520;flex-shrink:0}
+.fn-btn{background:none;border:1px solid #2a2520;color:#7a6a50;padding:9px 22px;border-radius:6px;cursor:pointer;font-family:"Source Serif 4",serif;font-size:13px;transition:all .15s}
+.fn-btn:hover:not(:disabled){border-color:#c9a84c;color:#c9a84c}
+.fn-btn:disabled{opacity:.3;cursor:not-allowed}
+.dots{display:flex;gap:6px}
+.dot{width:7px;height:7px;border-radius:50%;background:#2a2520;cursor:pointer;border:none;transition:background .15s}
+.dot.active{background:#c9a84c}
+.dot:hover{background:#6a5a40}
+
+@media(max-width:768px){
+  #sidebar{position:absolute;z-index:100;height:100%;box-shadow:4px 0 20px #000}
+  #content{padding:28px 20px 60px}
+  #footnav{padding:20px}
+  #topbar{padding:14px 20px}
+  .ch-hero h1{font-size:24px}
+}
+</style>
+</head>
+<body>
+<div id="sidebar">
+  <div class="sb-header">
+    <div class="sb-title">Ingeniería Industrial</div>
+    <div class="sb-sub">Historia &amp; Evolución — Ing. Ind. Jerónimo Pupulin</div>
+  </div>
+  <div class="sb-list"><button class="nav-btn" onclick="showChapter(0)" id="nav-0">🏺 <span>I. El Origen: Producción Artesanal y Gremios</span></button><button class="nav-btn" onclick="showChapter(1)" id="nav-1">📖 <span>II. Adam Smith y la División del Trabajo</span></button><button class="nav-btn" onclick="showChapter(2)" id="nav-2">⚙️ <span>III. Revolución Industrial: La Ruptura del Mundo</span></button><button class="nav-btn" onclick="showChapter(3)" id="nav-3">⏱️ <span>IV. Taylor y la Administración Científica</span></button><button class="nav-btn" onclick="showChapter(4)" id="nav-4">🚗 <span>V. Ford y la Producción en Masa</span></button><button class="nav-btn" onclick="showChapter(5)" id="nav-5">🎌 <span>VI. Toyota y el TPS: La Revolución Silenciosa</span></button><button class="nav-btn" onclick="showChapter(6)" id="nav-6">🌊 <span>VII. Lean Manufacturing: El TPS para el Mundo</span></button><button class="nav-btn" onclick="showChapter(7)" id="nav-7">📊 <span>VIII. Calidad Total y Six Sigma</span></button><button class="nav-btn" onclick="showChapter(8)" id="nav-8">🌐 <span>IX. Globalización y Producción Moderna</span></button><button class="nav-btn" onclick="showChapter(9)" id="nav-9">🤖 <span>X. Industria 4.0: La Cuarta Revolución</span></button><button class="nav-btn" onclick="showChapter(10)" id="nav-10">🚀 <span>XI. El Futuro: IA, Sostenibilidad y el Rol del Ingeniero</span></button></div>
+</div>
+<div id="main">
+  <div id="topbar">
+    <button id="toggle-btn" onclick="toggleSidebar()">☰</button>
+    <span class="top-label">Historia de la Ingeniería Industrial</span>
+    <span id="top-chapter">⚙️ Cap. 1 de 11</span>
+  </div>
+  <div id="content">
+<section id="ch-cover" class="chapter cover-page" style="display:block">
+<style>
+.cover-page { max-width:100% !important; padding:0 !important; }
+.cover-wrap {
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  min-height:calc(100vh - 140px);
+  padding: 60px 40px;
+  text-align:center;
+  position:relative;
+}
+.cover-ornament {
+  width:1px; background:linear-gradient(to bottom,transparent,#c9a84c,transparent);
+  height:80px; margin:0 auto 40px;
+}
+.cover-label {
+  font-family:"Playfair Display",serif;
+  font-size:11px; letter-spacing:.35em; text-transform:uppercase;
+  color:#c9a84c; margin-bottom:32px;
+}
+.cover-title {
+  font-family:"Playfair Display",serif;
+  font-size:clamp(32px,5vw,58px); font-weight:700; line-height:1.15;
+  color:#f0e8d8; margin-bottom:12px; max-width:640px;
+}
+.cover-title em { font-style:italic; color:#c9a84c; }
+.cover-sub {
+  font-family:"Source Serif 4",serif;
+  font-size:15px; color:#5a5040; letter-spacing:.08em;
+  margin-bottom:56px; font-weight:300;
+}
+.cover-divider {
+  display:flex; align-items:center; gap:20px; margin-bottom:56px; width:100%; max-width:480px;
+}
+.cover-divider-line { flex:1; height:1px; background:#2a2520; }
+.cover-divider-diamond {
+  width:7px; height:7px; background:#c9a84c;
+  transform:rotate(45deg); flex-shrink:0;
+}
+.cover-author {
+  font-family:"Playfair Display",serif;
+  font-size:16px; font-weight:400; color:#e8e0d0;
+  letter-spacing:.05em; margin-bottom:6px;
+}
+.cover-author-title {
+  font-size:12px; color:#5a5040; letter-spacing:.1em;
+  text-transform:uppercase; margin-bottom:60px;
+}
+.cover-index-title {
+  font-family:"Playfair Display",serif;
+  font-size:11px; letter-spacing:.25em; text-transform:uppercase;
+  color:#c9a84c; margin-bottom:32px; margin-top:20px;
+}
+.cover-index {
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:0; width:100%; max-width:600px;
+  border:1px solid #2a2520;
+}
+.idx-item {
+  display:flex; align-items:flex-start; gap:14px;
+  padding:14px 20px; border-bottom:1px solid #1e1b16;
+  text-align:left; cursor:pointer; transition:background .15s;
+  border-right:1px solid #1e1b16;
+}
+.idx-item:nth-child(even) { border-right:none; }
+.idx-item:nth-last-child(-n+2) { border-bottom:none; }
+.idx-item:hover { background:#1e1b16; }
+.idx-num {
+  font-family:"Playfair Display",serif;
+  font-size:11px; color:#c9a84c; letter-spacing:.1em;
+  flex-shrink:0; margin-top:2px; min-width:22px;
+}
+.idx-emoji { font-size:14px; flex-shrink:0; margin-top:1px; }
+.idx-text {
+  font-family:"Source Serif 4",serif;
+  font-size:12px; line-height:1.5; color:#8a7a60; font-weight:300;
+}
+.cover-cta {
+  margin-top:52px;
+  font-family:"Playfair Display",serif;
+  font-size:12px; letter-spacing:.15em; text-transform:uppercase;
+  color:#4a4030; font-style:italic;
+}
+@media(max-width:600px){
+  .cover-index{grid-template-columns:1fr}
+  .idx-item{border-right:none !important}
+  .idx-item:nth-last-child(-n+2){border-bottom:1px solid #1e1b16}
+  .idx-item:last-child{border-bottom:none}
+}
+</style>
+<div class="cover-wrap">
+  <div class="cover-ornament"></div>
+  <div class="cover-label">Historia &amp; Evolución</div>
+  <h1 class="cover-title">Historia de la<br><em>Ingeniería Industrial</em></h1>
+  <div class="cover-sub">Desde los gremios medievales hasta la IA, la sostenibilidad y nuestro rol como ingenieros</div>
+  <div class="cover-divider">
+    <div class="cover-divider-line"></div>
+    <div class="cover-divider-diamond"></div>
+    <div class="cover-divider-line"></div>
+  </div>
+  <div class="cover-author">Ing. Industrial Jerónimo Pupulin</div>
+  
+  <div class="cover-index-title">Índice</div>
+  <div class="cover-index">
+    <div class="idx-item" onclick="showChapter(1)">
+      <span class="idx-num">I</span><span class="idx-emoji">🏺</span>
+      <span class="idx-text">Producción artesanal y gremios medievales</span>
+    </div>
+    <div class="idx-item" onclick="showChapter(2)">
+      <span class="idx-num">II</span><span class="idx-emoji">📖</span>
+      <span class="idx-text">Adam Smith y la división del trabajo</span>
+    </div>
+    <div class="idx-item" onclick="showChapter(3)">
+      <span class="idx-num">III</span><span class="idx-emoji">⚙️</span>
+      <span class="idx-text">Revolución Industrial: La ruptura del mundo</span>
+    </div>
+    <div class="idx-item" onclick="showChapter(4)">
+      <span class="idx-num">IV</span><span class="idx-emoji">⏱️</span>
+      <span class="idx-text">Taylor y la administración científica</span>
+    </div>
+    <div class="idx-item" onclick="showChapter(5)">
+      <span class="idx-num">V</span><span class="idx-emoji">🚗</span>
+      <span class="idx-text">Ford y la producción en masa</span>
+    </div>
+    <div class="idx-item" onclick="showChapter(6)">
+      <span class="idx-num">VI</span><span class="idx-emoji">🎌</span>
+      <span class="idx-text">Toyota y el TPS: La revolución silenciosa</span>
+    </div>
+    <div class="idx-item" onclick="showChapter(7)">
+      <span class="idx-num">VII</span><span class="idx-emoji">🌊</span>
+      <span class="idx-text">Lean Manufacturing: El TPS para el mundo</span>
+    </div>
+    <div class="idx-item" onclick="showChapter(8)">
+      <span class="idx-num">VIII</span><span class="idx-emoji">📊</span>
+      <span class="idx-text">Calidad total y Six Sigma</span>
+    </div>
+    <div class="idx-item" onclick="showChapter(9)">
+      <span class="idx-num">IX</span><span class="idx-emoji">🌐</span>
+      <span class="idx-text">Globalización y producción moderna</span>
+    </div>
+    <div class="idx-item" onclick="showChapter(10)">
+      <span class="idx-num">X</span><span class="idx-emoji">🤖</span>
+      <span class="idx-text">Industria 4.0: La cuarta revolución</span>
+    </div>
+    <div class="idx-item" onclick="showChapter(11)" style="grid-column:1/-1;border-right:none">
+      <span class="idx-num">XI</span><span class="idx-emoji">🚀</span>
+      <span class="idx-text">El futuro: IA, sostenibilidad y el rol del ingeniero</span>
+    </div>
+  </div>
+  <div class="cover-cta">Seleccioná un capítulo para comenzar ↑</div>
+</div>
+</section>
+
+<section id="ch-0" class="chapter" style="display:block">
+<div class="ch-hero">
+  <div class="ch-emoji">🏺</div>
+  <div class="ch-num">Capítulo 1 de 11</div>
+  <h1>I. El Origen: Producción Artesanal y Gremios</h1>
+</div>
+<div class="ch-body"><h2>La Producción Humana Desde Sus Inicios</h2>
+<p>Antes de que existiera cualquier fábrica, sistema, o ingeniero, existía el artesano. Durante milenios —desde el Neolítico hasta el siglo XVIII— la producción de bienes fue artesanal, individual, y profundamente humana.</p>
+<h3>El Artesano como Sistema Completo</h3>
+<p>Un artesano medieval era, al mismo tiempo, diseñador, productor, controlador de calidad, vendedor y gerente. Un zapatero conocía cada par de botas que fabricaba: sabía para quién era, qué cuero usaba, cómo se moldearía con el pie del cliente. No había estandarización, no había series, no había escala. Cada producto era único.</p>
+<p>Este modelo tenía ventajas claras: altísima calidad, adaptación total al cliente, orgullo y sentido de obra en el trabajador. Pero sus limitaciones eran brutales: producción lentísima, costos altísimos, y acceso restringido a quienes podían pagarlo.</p>
+<p><strong>Problema central de la época:</strong> un par de botas podía tardar días en fabricarse. Solo los nobles y burgueses ricos accedían a bienes de calidad. El resto usaba artículos de baja calidad o directamente fabricados en casa.</p>
+<h3>Los Gremios Medievales: La Primera "Organización Industrial"</h3>
+<p>Entre los siglos XII y XVII, Europa occidental vio surgir los gremios (guilds en inglés, Zunft en alemán, corporation de métier en francés). Eran asociaciones de artesanos del mismo oficio —herreros, carpinteros, tejedores, curtidores— que regulaban la producción, los precios, la calidad y el acceso a la profesión.</p>
+<p><strong>Estructura jerárquica de un gremio:</strong></p>
+<ul><li><strong>Maestro (Master):</strong> el artesano con taller propio, plena autonomía y derecho a formar aprendices. Llegaba a este estatus demostrando su "obra maestra" —literalmente, la pieza que probaba su dominio.</li><li><strong>Oficial (Journeyman):</strong> artesano formado que trabajaba para un maestro por salario. Viajaba entre ciudades para aprender técnicas (de ahí el viaje o journey).</li><li><strong>Aprendiz (Apprentice):</strong> joven que vivía en casa del maestro durante 5-7 años aprendiendo el oficio sin salario, a cambio de formación y techo.</li></ul>
+<p><strong>Lo que los gremios controlaban:</strong></p>
+<ul><li>Precio mínimo de los productos (evitar competencia desleal)</li><li>Cantidad de aprendices por maestro</li><li>Estándares de calidad mínimos</li><li>Monopolio territorial sobre su oficio</li><li>Horarios de trabajo y días de descanso (los "días de santo", origen del concepto de feriados)</li></ul>
+<h3>El Problema del Gremio: Innovación Bloqueada</h3>
+<p>El sistema gremial tenía un vicio profundo: era conservador por diseño. Cualquier innovación técnica que amenazara el equilibrio del gremio era suprimida. Si un maestro descubría un método más rápido para tejer tela, los demás maestros lo presionaban para no usarlo, porque rompería los precios establecidos.</p>
+<p>Esta resistencia a la innovación fue uno de los factores que preparó el terreno para la Revolución Industrial: el sistema gremial no podía responder a la creciente demanda de bienes que trajo el crecimiento demográfico y la expansión comercial del siglo XVII-XVIII.</p>
+<h3>Manufactura Preindustrial: Proto-fábricas y el Putting-Out System</h3>
+<p>A partir del siglo XVI, comenzó a desarrollarse una forma intermedia entre el artesanado y la fábrica moderna: el <strong>putting-out system</strong> (también llamado sistema de trabajo a domicilio o manufactura dispersa).</p>
+<p>El mecanismo era el siguiente: un comerciante-empresario (el "putter-out") entregaba materia prima —lana, hilo, cuero— a familias campesinas que trabajaban en sus hogares. Estas familias procesaban el material y devolvían el producto terminado a cambio de un pago por pieza. El empresario coordinaba el proceso, controlaba el insumo y vendía el producto final.</p>
+<p><strong>¿Por qué fue revolucionario?</strong></p>
+<ul><li>Separó por primera vez la propiedad del capital (el empresario) del trabajo (las familias)</li><li>Permitió escalar la producción sin construir un edificio</li><li>Introdujo el concepto de división de tareas entre hogares especializados (unas familias hilaban, otras teñían, otras tejían)</li></ul>
+<p><strong>Sus limitaciones:</strong></p>
+<ul><li>Control de calidad imposible: cada familia trabajaba diferente</li><li>Robo de materia prima difícil de controlar</li><li>Coordinación logística costosa</li><li>No podía usar maquinaria grande porque estaba disperso</li></ul>
+<p>Estas limitaciones fueron el motor que empujó hacia la fábrica centralizada: si concentrás a todos los trabajadores en un solo lugar, podés controlar la calidad, impedir el robo, supervisar el ritmo, y eventualmente, instalar máquinas.</p>
+<h3>Las Manufacturas Reales: El Estado Como Primer Empresario Industrial</h3>
+<p>En Francia, Colbert —ministro de Luis XIV— creó las <em>manufactures royales</em> en el siglo XVII: talleres centralizados financiados por el Estado para producir bienes de lujo (tapices de los Gobelinos, porcelana de Sèvres, vidrios de Saint-Gobain) que compitieran con la producción italiana y flamenca.</p>
+<p>Estos talleres centralizados mostraron por primera vez que concentrar trabajadores especializados bajo un mismo techo mejoraba la coordinación y la calidad. Eran embriones de fábrica, aunque todavía sin máquinas a vapor.</p>
+<p><strong>El contexto político-económico: el Mercantilismo</strong></p>
+<p>El pensamiento económico dominante entre 1500 y 1750 era el mercantilismo: la riqueza de una nación dependía de acumular oro y plata, exportar más de lo que importaba, y desarrollar industria nacional para no depender de extranjeros. Este pensamiento impulsó a los estados europeos a fomentar la producción manufacturera como cuestión estratégica nacional —no solo como negocio privado.</p>
+<p>El mercantilismo creó las condiciones políticas para que los gobiernos apoyaran la industrialización cuando esta llegó.</p></div>
+</section>
+<section id="ch-1" class="chapter" style="display:none">
+<div class="ch-hero">
+  <div class="ch-emoji">📖</div>
+  <div class="ch-num">Capítulo 2 de 11</div>
+  <h1>II. Adam Smith y la División del Trabajo</h1>
+</div>
+<div class="ch-body"><h2>Adam Smith: El Padre del Análisis Económico Industrial</h2>
+<p>Adam Smith (1723-1790) fue un filósofo moral escocés que en 1776 publicó <em>La Riqueza de las Naciones</em> (<em>An Inquiry into the Nature and Causes of the Wealth of Nations</em>), uno de los libros más influyentes de la historia humana. Aunque no era ingeniero ni industrial, su análisis de la producción manufacturera fundó las bases conceptuales de la ingeniería industrial moderna.</p>
+<h3>El Contexto: ¿Qué Vio Smith?</h3>
+<p>Smith vivió en el período de transición entre el artesanado y la industrialización. Visitó talleres, observó procesos, habló con fabricantes. En particular, observó una pequeña fábrica de alfileres en Inglaterra —un producto trivial— y en esa observación encontró la clave de toda la productividad industrial moderna.</p>
+<h3>El Ejemplo Inmortal: La Fábrica de Alfileres</h3>
+<p>Esta es, sin duda, la anécdota más famosa de la historia económica. Smith describe un taller que fabrica alfileres de acero (pins en inglés, los alfileres de costura). Pregunta central: ¿cuántos alfileres puede fabricar un solo trabajador en un día si hace todo el proceso solo?</p>
+<p>Respuesta de Smith: <strong>"un hombre no instruido y no familiarizado con el uso de la maquinaria empleada en esta manufactura... difícilmente podría hacer un alfiler al día, y ciertamente no podría hacer veinte."</strong></p>
+<p>Veinte alfileres diarios como máximo. Ahora observa lo que ocurre cuando se divide el trabajo.</p>
+<p><strong>El proceso de fabricar un alfiler tiene 18 operaciones distintas:</strong></p>
+<ol><li>Estirar el alambre de acero</li><li>Enderezarlo</li><li>Cortarlo</li><li>Apuntarlo (hacer la punta)</li><li>Pulir el extremo para la cabeza</li><li>Hacer la cabeza (operación separada)</li><li>Poner la cabeza al alfiler</li><li>Blanquear el alfiler</li><li>Envolverlo en papel</li></ol>
+<p>(Smith enumera 18 pasos en su texto original.)</p>
+<p><strong>¿Qué ocurre si se asigna cada operación a un trabajador diferente?</strong></p>
+<p>Smith describe una pequeña fábrica con <strong>10 trabajadores</strong>, donde cada uno hace una o dos de estas operaciones de forma repetitiva durante toda la jornada. El resultado:</p>
+<p><strong>Producción total: 48.000 alfileres por día.</strong></p>
+<p>Por trabajador: <strong>4.800 alfileres diarios</strong>, comparado con los 20 máximos del artesano generalista.</p>
+<p><strong>Ratio de mejora: 240 veces más productivo.</strong></p>
+<p>Este número no es una estimación teórica: Smith lo observó en fábricas reales. Y la pregunta que planteó es la misma que define la ingeniería industrial hasta hoy: <em>¿cómo organizamos el trabajo para maximizar la producción?</em></p>
+<h3>¿Por Qué Funciona la División del Trabajo? Tres Razones de Smith</h3>
+<p><strong>1. Destreza aumentada por la repetición</strong></p>
+<p>Un trabajador que hace la misma operación cientos de veces al día durante años desarrolla una velocidad y precisión imposibles de alcanzar haciendo toda la secuencia completa. Sus manos "aprenden" el movimiento hasta hacerlo casi automáticamente.</p>
+<p><strong>2. Eliminación del tiempo perdido en transiciones</strong></p>
+<p>Cuando un artesano generalista pasa de una operación a otra, pierde tiempo: busca herramientas, reorienta su posición, cambia mentalmente de tarea. En un sistema especializado, cada trabajador está siempre listo con su herramienta, en su postura, para su única operación. Este tiempo "vacío" entre tareas desaparece.</p>
+<p><strong>3. Invención de maquinaria específica</strong></p>
+<p>Smith observó algo notable: cuando un trabajador repite la misma operación miles de veces, naturalmente comienza a pensar en cómo simplificarla o mecanizarla. La especialización genera conocimiento profundo de una sola tarea, y ese conocimiento profundo es el caldo de cultivo de la innovación técnica. Los primeros inventores de máquinas industriales frecuentemente eran trabajadores que hacían una sola operación todo el día.</p>
+<h3>Las Limitaciones que Smith También Vio</h3>
+<p>Smith no fue un apologista acrítico del sistema que describía. En el mismo libro, advirtió sobre los efectos negativos de la división extrema del trabajo sobre el trabajador:</p>
+<p><em>"El hombre cuya vida entera pasa en la realización de unas pocas operaciones simples... generalmente se vuelve tan estúpido e ignorante como es posible para una criatura humana."</em></p>
+<p>Smith anticipó con 150 años de anticipación el debate sobre la alienación laboral que Marx desarrollaría en el siglo XIX. Vio que ganar productividad mediante la especialización tenía un costo humano: la degradación intelectual del trabajador, reducido a una operación mecánica.</p>
+<h3>Adam Smith y el Mercado: La "Mano Invisible"</h3>
+<p>Más allá de la producción, Smith argumentó que los mercados libres coordinaban la economía mejor que cualquier planificador central. La búsqueda individual del beneficio propio, mediada por la competencia, llevaba paradójicamente al bienestar general: la famosa "mano invisible".</p>
+<p>Este principio tuvo consecuencias industriales directas: si el mercado recompensa la eficiencia, las empresas tienen un incentivo permanente para dividir el trabajo, mecanizar, reducir costos. El mercado como motor de la racionalización industrial.</p>
+<h3>El Legado Directo de Smith</h3>
+<ul><li><strong>Taylor</strong> lo citará explícitamente al desarrollar el taylorismo 130 años después</li><li><strong>Ford</strong> llevará la división del trabajo a su extremo lógico con la línea de montaje</li><li><strong>Lean Manufacturing</strong> cuestionará algunas divisiones excesivas, proponiendo equipos más polivalentes</li><li><strong>Industria 4.0</strong> revertirá parcialmente la tendencia con robots que hacen operaciones completas</li></ul>
+<p>La pregunta de Smith —¿cómo organizar el trabajo?— sigue siendo la pregunta central de la ingeniería industrial en 2026.</p></div>
+</section>
+<section id="ch-2" class="chapter" style="display:none">
+<div class="ch-hero">
+  <div class="ch-emoji">⚙️</div>
+  <div class="ch-num">Capítulo 3 de 11</div>
+  <h1>III. Revolución Industrial: La Ruptura del Mundo</h1>
+</div>
+<div class="ch-body"><h2>La Primera Revolución Industrial (1760-1840)</h2>
+<p>Si hubiera que elegir el momento más transformador de la historia económica humana, sería el período entre 1760 y 1840 en Inglaterra. En menos de tres generaciones, el modo de vida de la humanidad cambió más que en los 10.000 años anteriores.</p>
+<h3>¿Por Qué Inglaterra? ¿Por Qué Ahora?</h3>
+<p>La Revolución Industrial no fue un accidente. Convergieron en Inglaterra una serie de condiciones únicas:</p>
+<p><strong>Recursos naturales:</strong> Inglaterra tenía enormes depósitos de carbón y hierro, las dos materias primas esenciales de la industrialización, frecuentemente ubicadas cerca una de la otra y de los ríos.</p>
+<p><strong>Sistema financiero desarrollado:</strong> el Banco de Inglaterra (fundado en 1694) y un sistema de crédito relativamente accesible permitían financiar la construcción de fábricas y máquinas.</p>
+<p><strong>Derechos de propiedad y patentes:</strong> el sistema de patentes inglés (desde 1624) incentivaba la innovación dando a los inventores un monopolio temporal sobre sus creaciones. James Watt patentó su máquina de vapor en 1769.</p>
+<p><strong>Agricultura mecanizada y éxodo rural:</strong> los <em>Enclosure Acts</em> (leyes de cercamiento de tierras comunes entre 1750-1850) expulsaron a millones de campesinos de tierras que históricamente habían usado libremente. Esta población desplazada migró a ciudades buscando trabajo: era la mano de obra industrial disponible.</p>
+<p><strong>Mercados coloniales:</strong> el Imperio Británico garantizaba materias primas baratas (algodón de India y América) y mercados cautivos para los productos manufacturados.</p>
+<p><strong>Cultura protestante e ilustración:</strong> el protestantismo calvinista valoraba el trabajo, el ahorro y el éxito material como señales de virtud. La Ilustración promovía el pensamiento racional y experimental. Ambas corrientes creaban una cultura favorable a la innovación técnica.</p>
+<h3>La Máquina de Vapor: El Evento Que Lo Cambió Todo</h3>
+<p>Thomas Newcomen construyó en 1712 la primera máquina de vapor práctica, usada para bombear agua de las minas de carbón. Era enorme, ineficiente (quemaba cantidades inmensas de carbón) y solo servía para bombeo.</p>
+<p><strong>James Watt (1736-1819)</strong> transformó completamente el diseño entre 1765 y 1782. Sus innovaciones clave:</p>
+<ul><li><strong>Condensador separado:</strong> en el diseño de Newcomen, el cilindro se calentaba y enfriaba alternativamente, perdiendo enorme energía. Watt separó el condensador del cilindro, ahorrando 75% del combustible.</li><li><strong>Movimiento rotativo:</strong> Newcomen solo producía movimiento lineal (arriba-abajo). Watt convirtió ese movimiento en rotación mediante el mecanismo de biela-manivela, permitiendo conectar la máquina a cualquier maquinaria.</li><li><strong>Governor centrífugo:</strong> el primer mecanismo de control automático de velocidad de la historia industrial.</li></ul>
+<p>La sociedad Boulton &amp; Watt (Birmingham) comenzó a fabricar máquinas de vapor en escala desde 1776. En 1800, cuando venció la patente de Watt, había más de 500 máquinas instaladas en Inglaterra. En 1830 había miles.</p>
+<p><strong>¿Qué cambió la máquina de vapor?</strong></p>
+<p>Antes: las fábricas necesitaban estar junto a ríos para usar ruedas hidráulicas. Después: podían ubicarse en cualquier lugar. Las ciudades industriales —Manchester, Birmingham, Leeds— explotaron demográficamente. Manchester pasó de 25.000 habitantes en 1772 a 300.000 en 1850.</p>
+<h3>La Industria Textil: Primera en Transformarse</h3>
+<p>La industria algodonera fue la primera en industrializarse masivamente, por tres razones: alta demanda (ropa es necesidad básica), proceso divisible en etapas mecanizables, y materia prima disponible del Imperio.</p>
+<p><strong>Secuencia de mecanización:</strong></p>
+<ul><li><strong>1733 - Lanzadera volante (John Kay):</strong> duplicó la velocidad del tejido, creando escasez de hilo. Los tejedores demandaban más hilo del que los hiladores podían proveer.</li><li><strong>1764 - Spinning Jenny (James Hargreaves):</strong> una máquina que hilaba 8 hilos simultáneamente (luego 80). Resolvió la escasez de hilo.</li><li><strong>1769 - Water Frame (Richard Arkwright):</strong> hilado hidráulico de alta resistencia. Arkwright construyó la primera fábrica textil moderna en Cromford (1771): trabajadores bajo un mismo techo, máquinas centralizadas, turnos de trabajo regulados.</li><li><strong>1779 - Mule (Samuel Crompton):</strong> combinó las ventajas de Jenny y Water Frame. Hilo fino y resistente.</li><li><strong>1785 - Power Loom (Edmund Cartwright):</strong> telar mecánico a vapor. Completó la mecanización del ciclo textil.</li></ul>
+<p><strong>El resultado:</strong> en 1800, un trabajador inglés con maquinaria producía 200 veces más hilo que un artesano indio con rueca en 1750. La industria textil india —que había dominado el mercado mundial durante siglos— colapsó. El algodón barato inglés inundó los mercados globales.</p>
+<h3>Las Condiciones de Trabajo: El Lado Oscuro</h3>
+<p>La Revolución Industrial generó riqueza sin precedentes. También generó miseria sin precedentes.</p>
+<p><strong>Trabajo infantil:</strong> niños de 5-6 años trabajaban en minas (arrastrando carritos de carbón en túneles demasiado estrechos para adultos) y en fábricas textiles (insertando manos en maquinaria en movimiento para limpiarla). La jornada era de 14-16 horas. El Factory Act de 1833 fue la primera ley inglesa que limitó el trabajo infantil (prohibió menores de 9 años en fábricas textiles, limitó a 9 horas diarias para niños de 9-13 años).</p>
+<p><strong>Condiciones urbanas:</strong> las ciudades industriales eran hacinadas, sin sanidad básica, con contaminación extrema del aire y el agua. La esperanza de vida en Manchester en 1850 era de <strong>28 años</strong> (comparada con 40 en zonas rurales). El cólera mataba por decenas de miles.</p>
+<p><strong>Salarios:</strong> paradójicamente, los salarios reales de los trabajadores industriales británicos crecieron muy lentamente entre 1780 y 1840 (el "Engels' pause", documentado históricamente). La productividad aumentó enormemente; los beneficios fueron apropiados casi enteramente por los propietarios del capital.</p>
+<p><strong>El Ludismo:</strong> entre 1811 y 1816, grupos de trabajadores textiles —los "Luddites"— destruyeron sistemáticamente maquinaria en fábricas de Nottingham, Yorkshire y Lancashire. No eran anti-tecnología por principio filosófico: eran trabajadores calificados cuyo oficio y salarios eran destruidos por las máquinas. El gobierno inglés respondió con represión militar. En 1812, destruir maquinaria era penado con la muerte.</p>
+<h3>La Segunda Revolución Industrial (1870-1914)</h3>
+<p>Si la primera revolución fue del vapor y el textil, la segunda fue del acero, la electricidad y los químicos.</p>
+<p><strong>Acero Bessemer (1856):</strong> el proceso Bessemer permitió producir acero de alta calidad en grandes volúmenes y a bajo costo. El acero reemplazó al hierro en ferrocarriles, construcción, maquinaria. La producción de acero de EE.UU. pasó de 68.000 toneladas en 1870 a 10 millones en 1900.</p>
+<p><strong>Electricidad:</strong> Thomas Edison instaló la primera central eléctrica comercial en Manhattan en 1882. En 1900, la electricidad comenzaba a reemplazar al vapor en fábricas, permitiendo layouts más flexibles (motores eléctricos individuales por máquina en vez de un eje central de vapor).</p>
+<p><strong>Química industrial:</strong> la síntesis de colorantes, fertilizantes y explosivos (Alemania lideró con BASF, Bayer, Hoechst, fundadas entre 1860-1880) creó industrias completamente nuevas basadas en ciencia aplicada.</p>
+<p><strong>Ferrocarriles:</strong> de 35.000 km de vías mundiales en 1850 a 1.000.000 km en 1900. Los ferrocarriles crearon mercados nacionales, estandarizaron el tiempo (la necesidad de coordinar horarios de trenes creó los husos horarios), y fueron el primer gran negocio que requirió administración profesional a escala.</p>
+<p><strong>El surgimiento de la corporación moderna:</strong> los ferrocarriles y la industria pesada requerían más capital del que una familia o sociedad podía proveer. Las sociedades anónimas (corporations) con responsabilidad limitada se generalizaron. Por primera vez, la gestión y la propiedad de una empresa comenzaron a separarse: los accionistas ponían el capital; los gerentes profesionales lo administraban.</p>
+<p>Esta separación creó un problema nuevo: ¿cómo controlar que los gerentes trabajen en interés de los accionistas? Es el problema del que Taylor intentaría dar respuesta científica.</p></div>
+</section>
+<section id="ch-3" class="chapter" style="display:none">
+<div class="ch-hero">
+  <div class="ch-emoji">⏱️</div>
+  <div class="ch-num">Capítulo 4 de 11</div>
+  <h1>IV. Taylor y la Administración Científica</h1>
+</div>
+<div class="ch-body"><h2>Frederick Winslow Taylor: El Hombre Que Quiso Medir Todo</h2>
+<p>Frederick Winslow Taylor (1856-1915) es, sin duda, la figura más polémica e influyente de la historia de la ingeniería industrial. Nadie antes ni después cambió tan radicalmente la forma en que se concibe el trabajo en las fábricas. Sus ideas fueron adoptadas globalmente, criticadas ferozmente, y siguen siendo debatidas hoy.</p>
+<h3>El Contexto: Las Fábricas Antes de Taylor</h3>
+<p>Hacia 1880, las fábricas estadounidenses eran lugares caóticos desde el punto de vista organizativo. El control real de la producción estaba en manos de los trabajadores calificados —maquinistas, fundidores, carpinteros— que conocían su oficio y determinaban el ritmo de trabajo. Los capataces y gerentes raramente intervenían en <em>cómo</em> se hacía el trabajo; solo en <em>qué</em> se producía.</p>
+<p>Este sistema tenía un problema que los empleadores llamaban "holgazanería sistemática" (<em>systematic soldiering</em>): los trabajadores deliberadamente trabajaban más lento de lo que podían, porque temían que si trabajaban más rápido, los gerentes bajarían el salario por pieza o exigirían más producción sin pagar más. Era una respuesta racional a un sistema de incentivos perverso.</p>
+<p>Taylor, nacido en una familia acomodada de Filadelfia y educado para ser abogado antes de problemas de visión lo llevaran a trabajar como obrero (primero como peón, luego como maquinista), observó este problema desde adentro. Su respuesta fue radical: <em>hacer de la administración una ciencia</em>.</p>
+<h3>Los Principios de la Administración Científica</h3>
+<p>Taylor publicó sus ideas principales en <em>Shop Management</em> (1903) y <em>The Principles of Scientific Management</em> (1911). Los cuatro principios fundamentales:</p>
+<p><strong>Principio 1: Desarrollar una ciencia para cada elemento del trabajo del obrero</strong></p>
+<p>En lugar de dejar que cada trabajador elija su propio método, los gerentes deben estudiar científicamente cada tarea, determinar el método óptimo, y enseñárselo a todos.</p>
+<p>Taylor realizó miles de experimentos. El más famoso: el estudio del transporte de lingotes de hierro en Bethlehem Steel (1898). Los obreros trasladaban lingotes de ~47 kg desde una pila hasta vagones de ferrocarril. Cada obrero movía ~12,5 toneladas por día.</p>
+<p>Taylor estudió los movimientos, los tiempos de descanso, el peso óptimo por turno, y llegó a la conclusión de que el trabajador correcto, con el método correcto, podía mover <strong>47 toneladas por día</strong> —casi 4 veces más— sin mayor fatiga, con descansos intercalados según un cronograma científico.</p>
+<p>Seleccionó a un obrero llamado Schmidt (realmente Henry Noll), le pagó 60% más ($1,85 en vez de $1,15 por día) y le instruyó exactamente: "ahora carga el lingote... ahora siéntate y descansá..." Schmidt movió 47,5 toneladas ese día. Y todos los días siguientes.</p>
+<p><strong>Principio 2: Selección científica del trabajador</strong></p>
+<p>No todos los trabajadores son igualmente aptos para todas las tareas. Taylor propuso estudiar las características físicas e intelectuales requeridas por cada trabajo, y seleccionar científicamente a los trabajadores que mejor las cumplan.</p>
+<p><em>"En el pasado el hombre era primero. En el futuro el sistema debe ser primero."</em> — Taylor</p>
+<p><strong>Principio 3: Colaboración íntima entre gerencia y trabajadores</strong></p>
+<p>Taylor argumentaba que su sistema no era explotador sino mutuamente beneficioso: el trabajador ganaba más (salario diferencial por productividad), la empresa producía más (menores costos, mayores volúmenes). El conflicto entre capital y trabajo era, en su visión, un malentendido que la ciencia podía resolver.</p>
+<p><strong>Principio 4: División casi igual del trabajo entre gerencia y trabajadores</strong></p>
+<p>Esta fue la idea más revolucionaria de Taylor: separar radicalmente la <em>planificación</em> (mental) de la <em>ejecución</em> (manual). Los gerentes planifican, diseñan métodos, establecen tiempos estándar. Los trabajadores ejecutan exactamente lo que se les indica.</p>
+<p>Antes de Taylor, un tornero experimentado decidía él mismo cómo hacer una pieza: qué velocidad de corte, qué profundidad, qué lubricante. Taylor transfirió todas esas decisiones a una oficina de planificación, donde ingenieros con cronómetros determinaban el método óptimo y lo plasmaban en instrucciones escritas.</p>
+<h3>Los Estudios de Tiempos y Movimientos</h3>
+<p>El instrumento central del taylorismo era el cronómetro. Taylor y sus colaboradores —especialmente Frank y Lillian Gilbreth— midieron obsesivamente cada movimiento de cada tarea.</p>
+<p><strong>El estudio de tiempos de Taylor:</strong></p>
+<ol><li>Dividir la tarea en elementos básicos (cargar, mover, posicionar, etc.)</li><li>Medir el tiempo de cada elemento con cronómetro</li><li>Identificar y eliminar movimientos innecesarios</li><li>Establecer un tiempo estándar por elemento, incluyendo factores de tolerancia por fatiga y necesidades personales</li><li>Calcular el tiempo estándar total de la tarea</li></ol>
+<p><strong>Los Therbligs de Frank Gilbreth:</strong></p>
+<p>Frank Gilbreth (1868-1924) llevó el análisis de movimientos a su extremo. Estudió filmaciones de obreros trabajando y clasificó todos los movimientos humanos en 17 elementos básicos, que llamó "therbligs" (anagrama aproximado de Gilbreth):</p>
+<ul><li>Buscar, seleccionar, coger, transportar cargado, posicionar, ensamblar, usar, desarmar, inspeccionar, preposicionar, soltar carga, transportar vacío, esperar (inevitables), esperar (evitables), descansar, planear, actuar</li></ul>
+<p>Su objetivo: eliminar todos los therbligs "no productivos" y reducir al mínimo los productivos. Filmó albañiles colocando ladrillos y rediseñó el proceso: pasó de 18 a 5 movimientos por ladrillo. La producción por hora se triplicó.</p>
+<h3>El Sistema de Salario Diferencial</h3>
+<p>Taylor propuso reemplazar el salario fijo por un sistema de incentivos:</p>
+<ul><li>Si el trabajador produce exactamente el tiempo estándar: salario base</li><li>Si produce más del estándar: salario superior (por ejemplo, 25% más por pieza)</li><li>Si produce menos del estándar: salario reducido (penalización)</li></ul>
+<p>Este sistema creaba incentivo directo para que el trabajador siguiera el método óptimo y mantuviera el ritmo estándar. En la práctica, muchas empresas adoptaron solo la parte de exigir el estándar sin los incentivos positivos —una distorsión que Taylor denunció como mala aplicación de sus principios.</p>
+<h3>La Oposición al Taylorismo: Las Audiencias del Congreso de 1911</h3>
+<p>En 1911, los sindicatos de trabajadores del metal llevaron al Congreso de EE.UU. audiencias para investigar el taylorismo. Los testimonios describían un sistema deshumanizante: trabajadores convertidos en máquinas, espiados con cronómetros, sin autonomía, bajo presión constante.</p>
+<p>El propio Taylor testificó durante días. Su defensa: el sistema era científicamente objetivo, eliminaba la arbitrariedad patronal, y los trabajadores ganaban más. Los sindicatos respondieron: ganar más dinero no compensa la pérdida de dignidad y control sobre el propio trabajo.</p>
+<p>Esta tensión nunca se resolvió. El taylorismo triunfó en las fábricas del siglo XX; el debate sobre sus consecuencias humanas persiste en el siglo XXI.</p>
+<h3>Henry Gantt: El Colaborador que Humanizó el Sistema</h3>
+<p>Henry Gantt (1861-1919) trabajó con Taylor durante años pero desarrolló visiones propias más humanistas. Sus contribuciones:</p>
+<p><strong>El diagrama de Gantt (1910):</strong> el gráfico de barras horizontales que muestra tareas versus tiempo. Sigue siendo universal en gestión de proyectos hoy —prácticamente sin cambios desde 1910. (Microsoft Project es un diagrama de Gantt computarizado.)</p>
+<p><strong>Sistema de bonificación por tareas:</strong> en vez del salario diferencial punitivo de Taylor, Gantt propuso un sistema donde el trabajador que cumplía el estándar recibía un bono adicional. No penalizaba al que no llegaba; premiaba al que llegaba.</p>
+<p><strong>Responsabilidad de la gerencia:</strong> Gantt argumentó que si los trabajadores no alcanzaban los estándares, la responsabilidad era primariamente de la gerencia, no del trabajador. Esto representaba una diferencia filosófica importante con Taylor.</p>
+<h3>Henri Fayol: La Administración desde Arriba</h3>
+<p>Mientras Taylor miraba la fábrica desde el taller, Henri Fayol (1841-1925) la miraba desde la dirección general. Fayol fue ingeniero de minas y director general de una compañía minera francesa durante 30 años. Sus ideas, publicadas en <em>Administration Industrielle et Générale</em> (1916), atacaron el problema de <em>administrar</em> una organización grande.</p>
+<p><strong>Los 14 Principios de Fayol:</strong></p>
+<ol><li>División del trabajo</li><li>Autoridad y responsabilidad</li><li>Disciplina</li><li>Unidad de mando (un empleado, un jefe)</li><li>Unidad de dirección</li><li>Subordinación del interés individual al general</li><li>Remuneración del personal</li><li>Centralización</li><li>Cadena de mando (jerarquía)</li><li>Orden</li><li>Equidad</li><li>Estabilidad del personal</li><li>Iniciativa</li><li>Espíritu de equipo</li></ol>
+<p><strong>Las 5 funciones administrativas de Fayol:</strong></p>
+<ul><li>Planear</li><li>Organizar</li><li>Dirigir</li><li>Coordinar</li><li>Controlar</li></ul>
+<p>Este esquema es literalmente la base de cualquier curso de administración de empresas del mundo hasta hoy. Cuando estudias "el proceso administrativo", estás estudiando a Fayol.</p>
+<h3>El Legado Conjunto: El Management como Disciplina</h3>
+<p>Taylor, Gantt, Gilbreth, Fayol: entre todos fundaron la administración como disciplina profesional y científica. Antes de ellos, "administrar" era algo que se hacía intuitivamente, basado en experiencia personal. Después de ellos, era un cuerpo de conocimientos transmisibles, enseñable en universidades, aplicable sistemáticamente.</p>
+<p>Las escuelas de negocios (Harvard Business School fundada en 1908) nacieron directamente de este contexto. El primer MBA fue una respuesta institucional a la demanda de gerentes profesionales que el taylorismo y las grandes corporaciones crearon.</p></div>
+</section>
+<section id="ch-4" class="chapter" style="display:none">
+<div class="ch-hero">
+  <div class="ch-emoji">🚗</div>
+  <div class="ch-num">Capítulo 5 de 11</div>
+  <h1>V. Ford y la Producción en Masa</h1>
+</div>
+<div class="ch-body"><h2>Henry Ford: El Hombre que Democratizó el Automóvil</h2>
+<p>Henry Ford (1863-1947) no inventó el automóvil (eso fue Benz y Daimler en Alemania, 1885-1886) ni la línea de montaje (sus ingenieros adaptaron ideas de varios precedentes). Lo que Ford hizo fue algo más profundo: demostrar que la producción en masa podía hacer accesible a la clase trabajadora un objeto que era exclusivo de los ricos.</p>
+<p>En 1900, un automóvil costaba entre 1.000 y 2.000 dólares —el equivalente a dos años de salario de un obrero. En 1924, el Ford T costaba 290 dólares. El mismo obrero de la fábrica Ford podía comprarlo en tres meses de salario.</p>
+<h3>El Contexto: Detroit y la Industria Automotriz Naciente</h3>
+<p>A principios del siglo XX, la industria automotriz estadounidense era artesanal. Pequeños talleres fabricaban automóviles uno por uno: un equipo de mecánicos trabajaba alrededor de un chasis estacionario, instalando cada pieza a mano, ajustando, midiendo. Cada auto era ligeramente diferente al anterior. Los tiempos de fabricación eran de días o semanas por unidad.</p>
+<p>Ford fundó la Ford Motor Company en 1903 con 12 inversores y $28.000 de capital. Desde el principio tuvo una visión diferente al resto de la industria: quería fabricar un automóvil para "las multitudes", no para los ricos.</p>
+<h3>El Ford T: El Producto que Requería un Nuevo Sistema</h3>
+<p>En 1908, Ford presentó el Modelo T: simple, robusto, fácil de reparar, diseñado explícitamente para caminos rurales sin pavimentar. No era el auto técnicamente más avanzado del mercado, pero era el más práctico para las mayorías.</p>
+<p>El problema: la demanda superó inmediatamente la capacidad de producción artesanal. En el primer año se vendieron 10.000 unidades. Ford necesitaba escalar. Su solución fue construir la planta de Highland Park (Michigan), inaugurada en 1910, diseñada desde cero para la producción en serie.</p>
+<h3>El Nacimiento de la Línea de Montaje Móvil</h3>
+<p>La innovación central de Ford fue la <strong>línea de montaje en movimiento</strong> (<em>moving assembly line</em>), implementada en Highland Park entre 1913 y 1914.</p>
+<p><strong>Los precursores que Ford adaptó:</strong></p>
+<ul><li><strong>Mataderos de Chicago (Union Stock Yards):</strong> los rastros de Chicago desmontaban cerdos y vacas en líneas de producción donde el animal se movía en ganchos mientras obreros especializados hacían su operación. Ford invirtió el concepto: en vez de desensamblar animales, ensamblar autos.</li><li><strong>Hornos de fundición continuos:</strong> la producción continua de metal en moldes ya existía.</li><li><strong>Correas transportadoras de minas:</strong> el movimiento de material en cintas era conocido en minería.</li></ul>
+<p><strong>El experimento inicial (abril 1913):</strong></p>
+<p>El primer test fue con el ensamblaje del magneto volante (un componente pequeño del motor). Antes: un trabajador ensamblaba un magneto completo en 20 minutos. Ford dividió el proceso en 29 operaciones y puso los trabajadores en línea con el componente moviéndose entre ellos. Resultado: el tiempo bajó a 13 minutos, luego a 5 minutos elevando la altura de la línea para reducir el agacharse.</p>
+<p>Aplicado al chasis completo:</p>
+<ul><li>Tiempo de ensamblaje antes: 12,5 horas por chasis</li><li>Tiempo de ensamblaje después (con línea en movimiento): 93 minutos</li></ul>
+<p><strong>La velocidad de la línea como variable de control:</strong></p>
+<p>La línea se movía a velocidad constante, fijada por los ingenieros de producción. No el trabajador, ni el capataz: la línea dictaba el ritmo. Si querías producir más, acelerabas la línea. Si un trabajador no seguía el ritmo, la línea lo expulsaba (las piezas seguían moviéndose sin él).</p>
+<p>Este fue el primer sistema de control de producción genuinamente mecánico. La velocidad de producción ya no dependía de la voluntad o la energía del trabajador: dependía de la ingeniería.</p>
+<h3>Estandarización: La Otra Mitad del Sistema</h3>
+<p>La línea de montaje solo funciona si todas las piezas son intercambiables. Si una tuerca difiere ligeramente de su estándar, no entra en la posición correcta, y la línea se detiene.</p>
+<p>Ford invirtió enormemente en <strong>intercambiabilidad de piezas</strong>: cada componente debía fabricarse con tolerancias tan ajustadas que cualquier pieza de cualquier lote encajara perfectamente con cualquier otra pieza de cualquier lote.</p>
+<p>Esto requirió:</p>
+<ul><li>Máquinas herramienta de alta precisión (muchas desarrolladas específicamente para Ford)</li><li>Sistemas de medición estandarizados en toda la planta</li><li>Control estadístico básico de calidad en producción</li></ul>
+<p><strong>El Ford T y la estandarización extrema:</strong> el auto venía en un solo color (negro, porque la pintura negra secaba más rápido), pocas variantes de configuración, y exactamente las mismas piezas durante años. La famosa cita apócrifa de Ford: <em>"El cliente puede elegir el color que quiera, siempre que sea negro."</em></p>
+<h3>La Integración Vertical: Controlar Todo</h3>
+<p>Ford llevó la integración vertical más lejos que nadie en la historia industrial. En su complejo Rouge River (Michigan), completado en los años 1920s:</p>
+<ul><li>Entraba mineral de hierro y carbón (de minas propias en Michigan y Kentucky)</li><li>Salían automóviles terminados</li></ul>
+<p>En el medio: altos hornos propios, fundición propia, forja propia, fábrica de vidrio propia, plantaciones de caucho en Brasil (intentó crear un pueblo entero: "Fordlandia"), flota de barcos propia para transporte de materiales, ferrocarril interno de 160 km.</p>
+<p><strong>El razonamiento de Ford:</strong> cada proveedor externo significa un margen de ganancia que se paga y una dependencia que te puede paralizar. Si controlo toda la cadena, controlo los costos y la calidad.</p>
+<p><strong>El problema de la integración vertical extrema:</strong> inflexibilidad. Cuando cambió la demanda de autos y los competidores empezaron a ofrecer variedad, Ford no podía adaptarse rápidamente porque tenía toda su capacidad comprometida en un modelo específico.</p>
+<h3>El "Five Dollar Day": El Salario Como Estrategia Industrial</h3>
+<p>El 5 de enero de 1914, Ford anunció que pagaría a sus trabajadores $5 por jornada de 8 horas —más del doble del salario promedio industrial de $2,34 por 9 horas. La prensa lo llamó "el regalo más generoso del mundo industrial".</p>
+<p>Pero Ford no era filántropo: era un estratega industrial.</p>
+<p><strong>Las razones reales del Five Dollar Day:</strong></p>
+<p><strong>1. Reducir la rotación laboral:</strong> la línea de montaje era extenuante y monótona. La rotación de personal en Ford era del <strong>370% anual</strong> en 1913 —para mantener 14.000 trabajadores, Ford contrataba 53.000 por año. Cada nuevo trabajador requería entrenamiento (aunque mínimo). El $5/día redujo la rotación al 16% anual de inmediato.</p>
+<p><strong>2. Reducir el ausentismo:</strong> similar: trabajadores que ganaban el doble que en cualquier otro lado no arriesgaban su trabajo llegando tarde.</p>
+<p><strong>3. Crear consumidores:</strong> Ford entendió algo que sus competidores no: si sus propios trabajadores no podían comprar sus autos, ¿quién los compraría? Los altos salarios creaban la clase media consumidora que necesitaba para vender en masa. Este insight —que producción masiva requiere consumo masivo— es una de las contribuciones conceptuales más importantes de Ford al capitalismo moderno.</p>
+<p><strong>4. Productividad:</strong> con la promesa del $5/día condicionado a evaluaciones de conducta (sí, había inspectores de Ford que visitaban los hogares de los trabajadores para verificar que vivían "apropiadamente"), Ford obtuvo trabajadores muy motivados a mantener su empleo.</p>
+<p><strong>Los condicionalidades del $5/día:</strong></p>
+<p>El salario mínimo completo requería que el trabajador cumpliera condiciones definidas por el "Departamento Sociológico" de Ford: no beber en exceso, no apostar, hablar inglés, mantener el hogar limpio, no tomar pensionistas. Ford pagaba salarios altos pero exigía control sobre la vida privada de sus empleados. La paradoja del paternalismo fordista.</p>
+<h3>Fordismo como Sistema Socioeconómico</h3>
+<p>El "fordismo" fue más que un sistema de producción: fue un modelo de organización social. El economista gramsciano Antonio Gramsci lo analizó desde la cárcel en los años 1930s como el nuevo americanismo: producción masiva + consumo masivo + altos salarios industriales + disciplina laboral.</p>
+<p>Este modelo se convirtió en el fundamento del capitalismo de posguerra en todo el mundo occidental: las negociaciones colectivas que establecieron salarios altos y estabilidad laboral a cambio de disciplina en la línea de montaje fueron una versión institucionalizada del fordismo.</p>
+<p>El "30 años gloriosos" francés (1945-1975), el "economic miracle" alemán, la expansión de la clase media americana de los 1950s: todos fueron versiones del fordismo político-económico.</p>
+<h3>Los Límites del Fordismo</h3>
+<p>El fordismo funcionó brillantemente mientras la demanda era homogénea y predecible. Entró en crisis cuando:</p>
+<p><strong>Saturación del mercado:</strong> en los 1920s, prácticamente todos los estadounidenses que podían comprar un Ford T, ya lo habían comprado. El mercado pasó de "ningún auto" a "quiero otro auto más moderno". Alfred Sloan en General Motors respondió con el concepto de "un auto para cada bolsillo y propósito" —diferentes marcas (Chevrolet, Pontiac, Oldsmobile, Buick, Cadillac) para diferentes segmentos. GM superó a Ford en ventas en 1927 y no volvió a perder la delantera hasta décadas después.</p>
+<p><strong>Alienación laboral:</strong> la monotonía de la línea de montaje generó problemas de salud mental, absentismo crónico (superado por los salarios altos pero nunca eliminado) y resistencia sindical. La UAW (United Auto Workers) representó a los trabajadores de Ford desde 1941, convirtiendo el fordismo en un sistema de negociación colectiva —más cercano a lo que Gramsci había predicho que a la visión de Ford de armonía industrial.</p>
+<p><strong>Inflexibilidad ante la crisis del petróleo (1973):</strong> las grandes líneas de montaje fordistas estaban diseñadas para autos grandes y consumidores de combustible. Cuando el petróleo se cuadruplicó de precio, los consumidores querían autos pequeños. Detroit tardó una década en reconvertir sus plantas. Toyota y Nissan —con el sistema flexible que estaban desarrollando— respondieron en meses.</p>
+<h3>La Comparación: Artesanal vs. Fordismo</h3>
+<div class="tbl-wrap"><table><thead><tr><th>Dimensión</th><th>Producción Artesanal</th><th>Fordismo</th></tr></thead><tbody>
+<tr><td>Volumen</td><td>Bajo (unidades)</td><td>Muy alto (millones)</td></tr>
+<tr><td>Costo unitario</td><td>Muy alto</td><td>Muy bajo</td></tr>
+<tr><td>Variedad</td><td>Alta (cada pieza única)</td><td>Muy baja (estandarizado)</td></tr>
+<tr><td>Calidad</td><td>Variable (depende del artesano)</td><td>Consistente (controlada)</td></tr>
+<tr><td>Flexibilidad</td><td>Alta</td><td>Muy baja</td></tr>
+<tr><td>Habilidad del trabajador</td><td>Alta (oficio completo)</td><td>Muy baja (una operación)</td></tr>
+<tr><td>Satisfacción laboral</td><td>Alta</td><td>Muy baja</td></tr>
+<tr><td>Tiempo de cambio de producto</td><td>Bajo</td><td>Muy alto</td></tr>
+</tbody></table></div></div>
+</section>
+<section id="ch-5" class="chapter" style="display:none">
+<div class="ch-hero">
+  <div class="ch-emoji">🎌</div>
+  <div class="ch-num">Capítulo 6 de 11</div>
+  <h1>VI. Toyota y el TPS: La Revolución Silenciosa</h1>
+</div>
+<div class="ch-body"><h2>Por Qué Japón No Podía Copiar a Ford</h2>
+<p>Al terminar la Segunda Guerra Mundial en agosto de 1945, Japón era un país devastado. Las ciudades principales habían sido bombardeadas. La industria, destruida. El país importaba casi todo. La economía estaba en colapso.</p>
+<p>Kiichiro Toyoda, fundador de Toyota Motor Corporation (separada de Toyota Industries en 1937), viajó a Estados Unidos en 1950 y visitó las plantas de Ford. Su conclusión fue clara: el modelo Ford era inalcanzable para Japón en esas condiciones. Las razones eran concretas:</p>
+<p><strong>Falta de capital:</strong> construir una planta integrada verticalmente como la Rouge River requería inversión que Japón simplemente no tenía.</p>
+<p><strong>Mercado pequeño y fragmentado:</strong> Japón en 1950 no tenía un mercado masivo de automóviles. La demanda era pequeña, variada (camiones, buses, autos pequeños), y los clientes querían opciones, no un solo modelo estandarizado.</p>
+<p><strong>Falta de espacio:</strong> las fábricas japonesas no podían tener inventarios masivos de partes como Ford —no había espacio físico ni capital para financiarlos.</p>
+<p><strong>Restricciones laborales:</strong> la nueva constitución japonesa, impuesta por los Aliados, garantizaba fuertes derechos laborales. Toyota tuvo una huelga dramática en 1950 que casi la quebró —terminó con el despido de 1.600 trabajadores y la renuncia de Kiichiro Toyoda como presidente. El resultado fue un pacto: empleo vitalicio a cambio de cooperación sindical. Los trabajadores de Toyota serían socios, no adversarios.</p>
+<h3>Taiichi Ohno: El Arquitecto del Sistema</h3>
+<p>Taiichi Ohno (1912-1990) fue el ingeniero de producción que construyó el Toyota Production System (TPS) durante los años 1950s, 60s y 70s. No fue un académico ni un teórico: fue un hombre de planta que resolvió problemas prácticos concretos.</p>
+<p><strong>El problema inicial que enfrentó Ohno:</strong></p>
+<p>En 1947, Toyota necesitaba aumentar la productividad sin invertir en más trabajadores ni más máquinas. Ohno calculó que la productividad por trabajador en Ford era 8 veces mayor que en Toyota. Su objetivo: alcanzar esa brecha sin los recursos de Ford.</p>
+<p><strong>Su primer experimento: máquinas en L</strong></p>
+<p>Ohno reorganizó las máquinas en forma de L (después en U) en vez de agruparlas por tipo (todas las tornos juntos, todas las fresadoras juntas). Esto permitió que un solo trabajador operara 3 o 4 máquinas diferentes en secuencia, eliminando tiempos de espera. Fue la primera manifestación del principio que luego se llamaría "flujo de una pieza".</p>
+<h3>La Historia del Supermercado: El Sistema Pull</h3>
+<p>Esta anécdota es una de las más importantes de la historia industrial moderna. Taiichi Ohno visitó los Estados Unidos en los años 1950s y quedó fascinado por un supermercado Piggly Wiggly.</p>
+<p><strong>Lo que observó:</strong></p>
+<p>En un supermercado americano, los clientes toman directamente del estante lo que necesitan. El estante tiene una cantidad limitada de cada producto. Cuando el estante se vacía (o llega a un nivel mínimo), el empleado de reposición lo nota y repone exactamente la cantidad que se llevaron los clientes —ni más, ni menos.</p>
+<p><strong>La revelación de Ohno:</strong></p>
+<p>El supermercado es un sistema <em>pull</em> (jalado): la producción/reposición es <em>jalada</em> por el consumo real, no <em>empujada</em> por la producción anticipada.</p>
+<p>Contrástalo con el sistema de Ford: la planta produce a máxima velocidad, y lo que produce se <em>empuja</em> hacia el siguiente proceso y luego al inventario y luego a los dealers. Si la demanda no absorbe lo producido, se acumula inventario. Si algo falla en la cadena, se acumula sobreproducción en algunos puntos y escasez en otros.</p>
+<p><strong>La aplicación a la fábrica:</strong></p>
+<p>Ohno propuso que cada proceso de manufactura fuera el "supermercado" del proceso siguiente:</p>
+<ul><li>El proceso final (ensamblaje) "va al supermercado" (el proceso anterior) y toma exactamente lo que necesita</li><li>El proceso anterior repone exactamente lo que se tomó —ni más, ni menos</li><li>Este señal de reposición se transmite hacia atrás en toda la cadena</li></ul>
+<p><strong>El resultado: Kanban</strong></p>
+<p><em>Kanban</em> en japonés significa "tarjeta" o "señal". Ohno implementó el sistema pull mediante tarjetas físicas:</p>
+<ul><li>Cuando un proceso tomaba un contenedor de piezas del supermercado, adjuntaba la tarjeta kanban al contenedor vacío y lo enviaba de regreso al proceso anterior</li><li>La tarjeta kanban era la señal: "producí exactamente esto, exactamente esta cantidad"</li><li>El proceso anterior producía exactamente lo indicado en la tarjeta —no más</li></ul>
+<p>Este sistema simple, implementado en toda la planta, eliminó la sobreproducción (el mayor desperdicio, según Ohno), redujo dramáticamente los inventarios, y obligó a resolver los problemas de calidad en origen (porque no había inventario de buffer para esconder los defectos).</p>
+<h3>Los Pilares del TPS</h3>
+<p><strong>PILAR 1: Just in Time (JIT)</strong></p>
+<p>Producir exactamente lo que se necesita, en la cantidad exacta, en el momento exacto. Ni antes ni después.</p>
+<p>El JIT es el resultado del sistema pull aplicado a toda la cadena: materias primas, componentes, subensamblajes y productos terminados existen solo cuando se necesitan, en las cantidades exactas requeridas.</p>
+<p><strong>Las implicaciones del JIT son radicales:</strong></p>
+<ul><li>Los inventarios son un problema, no una solución (el inventario oculta ineficiencias)</li><li>Los lotes de producción deben ser lo más pequeños posibles (idealmente: uno)</li><li>Los tiempos de preparación de máquinas deben ser mínimos (SMED)</li><li>La calidad debe ser perfecta en origen (sin inventario de buffer, un defecto para toda la línea)</li><li>Los proveedores deben ser partners confiables, no adversarios</li></ul>
+<p><strong>PILAR 2: Jidoka (Automatización con Toque Humano)</strong></p>
+<p>Jidoka es un concepto inventado por Sakichi Toyoda (1867-1930), fundador de Toyota Industries. En 1896 inventó un telar automático que se detenía automáticamente cuando el hilo se rompía, evitando que se produjeran metros de tela defectuosa.</p>
+<p>La idea: dotar a las máquinas (y a los trabajadores) de la capacidad de <strong>detectar anomalías y detener la producción automáticamente</strong>.</p>
+<p>En el TPS, cualquier trabajador puede detener la línea de producción completa si detecta un defecto. Esto es lo opuesto al sistema Ford, donde parar la línea era el peor pecado posible.</p>
+<p><strong>¿Por qué parar la línea cuando hay un defecto es bueno?</strong></p>
+<p>Porque hace el problema visible inmediatamente, fuerza a resolverlo en origen, y evita que el defecto se multiplique. En Ford, los defectos se descubrían al final del proceso y requerían reparaciones costosas. En Toyota, se resuelven en el momento en que ocurren.</p>
+<p><strong>Andon:</strong> el sistema de señalización visual (luces de colores, cordones que el trabajador puede tirar) que indica el estado de cada estación y avisa cuando hay un problema. Una de las imágenes más características de una planta Toyota.</p>
+<p><strong>PILAR 3: Kaizen (Mejora Continua)</strong></p>
+<p><em>Kai</em> = cambio, <em>zen</em> = para mejor. Kaizen no es la mejora radical que ocurre ocasionalmente: es la mejora pequeña, constante, de cada día.</p>
+<p>En el TPS, cada trabajador no solo ejecuta su trabajo: es responsable de mejorar su trabajo. Los círculos de calidad, las sugerencias de mejora, los eventos Kaizen —todo apunta al mismo principio: nadie conoce el trabajo mejor que quien lo hace, por eso la mejora debe venir de quien está en el gemba (el lugar real donde ocurre el trabajo).</p>
+<p>Toyota recibe más de 700.000 sugerencias de mejora por año de sus trabajadores. El 90%+ son implementadas. Este número es simplemente inconcebible en una cultura taylorista donde los trabajadores no piensan, solo ejecutan.</p>
+<p><strong>Masaaki Imai</strong> popularizó el Kaizen en Occidente con su libro homónimo de 1986.</p>
+<p><strong>PILAR 4: Heijunka (Nivelación de la Producción)</strong></p>
+<p>Uno de los conceptos más contraintuitivos del TPS. La lógica aparente dice: si hay mucha demanda, produce mucho; si hay poca, produce poco. El TPS dice lo contrario: nivelá la producción.</p>
+<p><strong>¿Por qué?</strong></p>
+<p>Porque la variabilidad en el ritmo de producción (<em>Mura</em>, en japonés) genera desperdicios en toda la cadena. Si hoy produces 500 autos y mañana 100, tus proveedores deben tener capacidad para 500 siempre, los trabajadores se sobrecargan y se subutilizan alternativamente, y los equipos se desgastan de forma irregular.</p>
+<p>Heijunka significa producir en lotes pequeños de distintos modelos, en secuencia repetitiva, de modo que la carga de trabajo sea constante todos los días. Es el equivalente industrial del running pace: es más eficiente correr a velocidad constante que alternar sprints y pausas.</p>
+<p><strong>PILAR 5: Estandarización del Trabajo</strong></p>
+<p>El trabajo estandarizado en TPS es muy diferente al taylorismo. En Taylor, el estándar es fijado por los ingenieros y es inmutable. En Toyota, el estándar es fijado <em>por los propios trabajadores</em> como la mejor forma conocida de hacer la tarea <em>hoy</em> — y es constantemente actualizado cuando alguien encuentra una mejora.</p>
+<p>El estándar no es la meta: es el piso. La mejora sobre el estándar es el objetivo.</p>
+<h3>Los 7 Desperdicios (Muda)</h3>
+<p>Ohno identificó 7 categorías de desperdicios que deben eliminarse:</p>
+<ol><li><strong>Sobreproducción:</strong> producir más de lo que el cliente necesita ahora. El peor desperdicio, porque genera todos los demás.</li></ol>
+<ol><li><strong>Espera:</strong> tiempo en que el trabajador o la pieza están esperando (máquina averiada, falta de material, proceso previo lento).</li></ol>
+<ol><li><strong>Transporte innecesario:</strong> mover materiales o productos más de lo necesario. El transporte nunca agrega valor.</li></ol>
+<ol><li><strong>Sobreprocesamiento:</strong> hacer más operaciones o con más precisión de las que el cliente requiere.</li></ol>
+<ol><li><strong>Inventario excesivo:</strong> más material, trabajo en proceso o producto terminado del necesario. Oculta problemas.</li></ol>
+<ol><li><strong>Movimientos innecesarios:</strong> cualquier movimiento del trabajador que no agrega valor (buscar herramientas, caminar distancias excesivas).</li></ol>
+<ol><li><strong>Defectos:</strong> producir piezas defectuosas que requieren corrección o desecho. Incluye los costos de inspección y retrabajos.</li></ol>
+<p><em>El 8vo desperdicio</em>, agregado posteriormente: <strong>talento humano desaprovechado</strong> — no utilizar las ideas, creatividad y conocimiento de los trabajadores.</p>
+<h3>SMED: Cambio de Herramienta en Un Minuto</h3>
+<p><strong>Single Minute Exchange of Die (SMED)</strong> fue desarrollado por Shigeo Shingo (1909-1990). El problema: en 1970, cambiar el troquel de una prensa grande para estampar chapa de acero tomaba entre 4 y 8 horas en Toyota. Esto significaba que los lotes de producción debían ser enormes para amortizar el tiempo de setup — exactamente lo contrario del JIT.</p>
+<p>Shingo analizó el proceso de cambio de troquel y lo descompuso en operaciones <strong>internas</strong> (que solo pueden hacerse con la máquina parada) y <strong>externas</strong> (que pueden prepararse mientras la máquina está en marcha).</p>
+<p><strong>El método SMED:</strong></p>
+<ol><li>Documentar todo el proceso actual de setup</li><li>Clasificar cada operación en interna o externa</li><li>Convertir operaciones internas en externas (preparar todo lo posible mientras la máquina corre)</li><li>Reducir las operaciones internas restantes mediante mejoras de ingeniería</li></ol>
+<p><strong>El resultado en Toyota:</strong></p>
+<ul><li>1950: cambio de troquel = 3 horas</li><li>1962: cambio de troquel = 15 minutos</li><li>1971: cambio de troquel = 3 minutos</li></ul>
+<p>Toyota podía producir lotes de 1, si era necesario. Volkswagen en Alemania tardaba 12 horas en cambiar el mismo troquel.</p>
+<h3>El TPS vs. El Fordismo: La Comparación Fundamental</h3>
+<div class="tbl-wrap"><table><thead><tr><th>Dimensión</th><th>Fordismo</th><th>TPS/Toyota</th></tr></thead><tbody>
+<tr><td>Filosofía base</td><td>Economías de escala por volumen</td><td>Eliminación de desperdicios</td></tr>
+<tr><td>Inventario</td><td>Gran buffer (oculta problemas)</td><td>Mínimo (expone problemas)</td></tr>
+<tr><td>Calidad</td><td>Inspección al final</td><td>Calidad en origen (Jidoka)</td></tr>
+<tr><td>Trabajador</td><td>Ejecutor de instrucciones</td><td>Solucionador de problemas</td></tr>
+<tr><td>Mejora</td><td>Por ingenieros especializados</td><td>Por todos, continuamente</td></tr>
+<tr><td>Lote de producción</td><td>Grande (economías de escala)</td><td>Pequeño (ideal: uno)</td></tr>
+<tr><td>Flexibilidad</td><td>Muy baja</td><td>Alta</td></tr>
+<tr><td>Relación con proveedores</td><td>Adversarial (muchos, compiten)</td><td>Partnership (pocos, confianza)</td></tr>
+<tr><td>Respuesta al defecto</td><td>Línea no se detiene</td><td>Línea se detiene (Andon)</td></tr>
+</tbody></table></div></div>
+</section>
+<section id="ch-6" class="chapter" style="display:none">
+<div class="ch-hero">
+  <div class="ch-emoji">🌊</div>
+  <div class="ch-num">Capítulo 7 de 11</div>
+  <h1>VII. Lean Manufacturing: El TPS para el Mundo</h1>
+</div>
+<div class="ch-body"><h2>Cómo el TPS Cruzó el Pacífico</h2>
+<p>Durante los años 1970s y principios de los 1980s, algo desconcertante estaba ocurriendo en la industria automotriz mundial: los automóviles japoneses —Toyota, Honda, Nissan— estaban conquistando mercados en los que jamás habían competido.</p>
+<p>En 1980, los tres grandes de Detroit (GM, Ford, Chrysler) controlaban el 80% del mercado americano. En 1982, ya habían perdido 26 puntos porcentuales. Los autos japoneses eran más baratos, más confiables, y más eficientes en combustible (crítico tras las crisis del petróleo de 1973 y 1979).</p>
+<p>La pregunta que nadie podía responder: ¿por qué? ¿Era mano de obra más barata? (No —los salarios japoneses habían alcanzado niveles comparables.) ¿Era tecnología superior? (Las plantas americanas tenían más automatización.) ¿Era cultura? (Respuesta cómoda pero no verificable.)</p>
+<h3>El MIT y la Investigación que Cambió Todo</h3>
+<p>En 1985, el MIT lanzó el International Motor Vehicle Program (IMVP): el mayor estudio comparativo de plantas automotrices de la historia. Durante 5 años, investigadores visitaron 90 plantas en 17 países y midieron todo: productividad, calidad, tiempo de desarrollo, relación con proveedores.</p>
+<p>Los resultados, publicados en <strong>"The Machine That Changed the World"</strong> (1990) de James Womack, Daniel Jones y Daniel Roos, fueron devastadores para la industria occidental:</p>
+<ul><li>La mejor planta de Toyota (Takaoka) producía un auto en <strong>16 horas-hombre</strong>. La mejor planta de GM en EE.UU. tardaba <strong>31 horas-hombre</strong>.</li><li>Los defectos por 100 autos: Toyota → 45. GM → 135.</li><li>El inventario en proceso: Toyota → 2 horas. GM → 2 semanas.</li><li>El espacio de planta por unidad: Toyota usa <strong>la mitad</strong> del espacio de las plantas occidentales.</li></ul>
+<p>Y el dato más revelador: <strong>la segunda mejor planta del mundo no era japonesa —era NUMMI</strong>, la joint venture de GM y Toyota en Fremont, California. Con los mismos trabajadores que GM había despedido por baja productividad y conflicto sindical, bajo gestión Toyota, la planta producía al nivel de las mejores japonesas.</p>
+<p>El problema no era los trabajadores. Era el sistema.</p>
+<h3>El Término "Lean": John Krafcik lo Acuña</h3>
+<p>El investigador del MIT John Krafcik (luego CEO de Waymo) necesitaba un término para describir el sistema Toyota en contraste con el fordismo masivo. Lo llamó <strong>"lean"</strong> (magro, sin grasa).</p>
+<p>La analogía: una organización lean ha eliminado todo lo que no agrega valor —inventarios de buffer, capacidad ociosa, procesos redundantes— igual que un atleta elimina la grasa corporal para rendir al máximo. Es ágil, eficiente, sin desperdicios.</p>
+<h3>Los 5 Principios Lean de Womack y Jones</h3>
+<p>En "Lean Thinking" (1996), Womack y Jones destilaron el TPS en 5 principios secuenciales:</p>
+<p><strong>1. VALOR (Value)</strong></p>
+<p>Define valor exclusivamente desde la perspectiva del cliente final. Valor es cualquier cosa por la que el cliente esté dispuesto a pagar. Todo lo demás es desperdicio.</p>
+<p><em>La pregunta concreta:</em> ¿qué está comprando exactamente el cliente? No el producto en sí, sino la función que cumple. El cliente no compra un taladro: compra un agujero en la pared. Esta distinción redefine qué operaciones agregan valor y cuáles no.</p>
+<p><strong>2. CADENA DE VALOR (Value Stream)</strong></p>
+<p>Mapear todos los pasos —con y sin valor agregado— necesarios para transformar materia prima en producto entregado al cliente. Incluye procesos de información (órdenes, diseño) y físicos (fabricación, logística).</p>
+<p>La herramienta: <strong>Value Stream Mapping (VSM)</strong> — un diagrama que muestra cada paso del proceso con sus tiempos de ciclo, tiempos de espera, inventarios y flujos de información. Es la "radiografía" del proceso completo.</p>
+<p>Lo que el VSM invariablemente revela: el tiempo de valor agregado (en que el producto está siendo transformado) es típicamente <strong>1-5% del tiempo total</strong>. El 95-99% es espera, transporte, inspección, almacenamiento.</p>
+<p><strong>3. FLUJO (Flow)</strong></p>
+<p>Una vez identificado el valor y mapeada la cadena, hacer que el producto fluya sin interrupciones de principio a fin. Eliminar los lotes de producción y las colas de espera.</p>
+<p>El flujo ideal: <strong>flujo de una pieza</strong> (one-piece flow). En vez de procesar 100 piezas en el paso A, luego moverlas todas al paso B, luego al C —procesar una pieza que fluye A → B → C → ... sin esperar.</p>
+<p>Esto requiere que todos los pasos sean balanceados y confiables. Un proceso lento o frecuentemente averiado interrumpe el flujo de toda la cadena.</p>
+<p><strong>4. PULL (Jalar)</strong></p>
+<p>Una vez que el flujo es posible, no producir hasta que el cliente (interno o externo) jale la demanda. Nada se produce sin una señal de consumo real.</p>
+<p>Esto elimina la sobreproducción — el mayor de los desperdicios — y sincroniza la producción con la demanda real.</p>
+<p><strong>5. PERFECCIÓN (Perfection)</strong></p>
+<p>El proceso de mejora no tiene fin. Cada reducción de desperdicio revela nuevos desperdicios. Cada mejora en flujo hace posible más mejoras en pull. El estado final ideal — cero desperdicios, flujo perfecto — nunca se alcanza pero guía permanentemente la dirección.</p>
+<p>Womack y Jones argumentan que la perfección como norte es lo que distingue el Lean de otras iniciativas de mejora que se realizan una vez y luego se estabilizan.</p>
+<h3>Las Herramientas Lean</h3>
+<p><strong>5S:</strong> Metodología de organización del lugar de trabajo.</p>
+<ul><li><em>Seiri</em> (Clasificar): eliminar del área todo lo que no se usa</li><li><em>Seiton</em> (Ordenar): un lugar para cada cosa, cada cosa en su lugar</li><li><em>Seiso</em> (Limpiar): limpiar es inspeccionar</li><li><em>Seiketsu</em> (Estandarizar): estandarizar las prácticas anteriores</li><li><em>Shitsuke</em> (Sostener): disciplina para mantener los estándares</li></ul>
+<p>Las 5S no son "limpieza": son la base de visibilidad que hace posible el control visual, la detección de anomalías, y el flujo eficiente.</p>
+<p><strong>TPM (Total Productive Maintenance):</strong></p>
+<p>En un sistema JIT sin inventario buffer, una máquina averiada para toda la línea. El TPM transfiere parte del mantenimiento básico a los propios operadores: limpieza, lubricación, inspección rutinaria. Los operadores conocen sus máquinas mejor que nadie y pueden detectar anomalías antes de que se conviertan en averías.</p>
+<p><strong>Value Stream Mapping (VSM):</strong></p>
+<p>El VSM tiene iconografía estandarizada para representar procesos, inventarios, flujos de material y de información. Se dibuja el estado actual (current state) y luego el estado futuro (future state) como objetivo de mejora. Las brechas entre ambos definen el plan de acción Kaizen.</p>
+<p><strong>Células de Manufactura:</strong></p>
+<p>En vez de organizar las máquinas por tipo (departamento de tornos, departamento de fresado), se agrupan en forma de U todas las máquinas necesarias para completar una familia de productos. Un operador recorre la célula siguiendo el flujo del producto, operando 3-5 máquinas diferentes.</p>
+<p>Ventajas: flujo de una pieza posible, inventario en proceso mínimo, detección inmediata de problemas, flexibilidad para absorber variaciones de demanda.</p>
+<h3>Lean Beyond Manufacturing: La Expansión del Concepto</h3>
+<p><strong>Lean Office:</strong> los principios de eliminación de desperdicios aplicados a procesos administrativos. En una oficina típica, el "tiempo de toque" real de un trámite (en que alguien está activamente procesándolo) es 1-5% del tiempo total — el resto es espera en colas, mails sin responder, aprovaciones pendientes. El VSM en procesos administrativos revela brechas idénticas a las de planta.</p>
+<p><strong>Lean Healthcare:</strong> hospitales y clínicas donde el tiempo que un paciente pasa siendo activamente tratado versus esperando es análogo al tiempo de valor agregado en manufactura. ThedaCare (Wisconsin) implementó Lean desde 2002 y redujo errores médicos en 50%, tiempo de estadía hospitalaria en 30%.</p>
+<p><strong>Lean Startup (Eric Ries, 2011):</strong> aplicación de principios Lean al desarrollo de startups. El "producto mínimo viable" (MVP) es el equivalente del flujo de una pieza: probar en el mercado real lo antes posible en vez de construir el producto completo antes de obtener feedback. El ciclo Build-Measure-Learn replica el ciclo PDCA (Plan-Do-Check-Act) de Deming.</p>
+<h3>Fracasos del Lean: La Diferencia entre Hacer Lean y Ser Lean</h3>
+<p>Jeffrey Liker, en "The Toyota Way" (2004), documentó que el 95% de las implementaciones Lean en Occidente fracasaban o no sostenían las mejoras.</p>
+<p><strong>Las razones del fracaso:</strong></p>
+<p><strong>"Herramientas sin filosofía":</strong> implementar las 5S y el Kanban sin entender los principios subyacentes. Los tableros kanban, las células, el VSM son herramientas. El TPS es una filosofía de gestión. Sin la filosofía, las herramientas se convierten en rituales vacíos que se abandonan cuando la presión del corto plazo vuelve.</p>
+<p><strong>Lean como reducción de personal:</strong> cuando las empresas implementan Lean para justificar despidos (los trabajadores "liberados" por la mejora de productividad), destruyen la confianza necesaria para que los trabajadores contribuyan con ideas de mejora. Toyota no despide trabajadores liberados por Kaizen: los reasigna a proyectos de mejora. El empleo vitalicio fue el fundamento sobre el que el Kaizen fue posible.</p>
+<p><strong>Presión de resultados inmediatos:</strong> el Lean auténtico requiere 3-5 años para permear la cultura organizacional. La presión de resultados trimestrales lleva a abandoner el proceso antes de que madure.</p>
+<p><strong>Resistencia de la gerencia media:</strong> los mandos medios del sistema taylorista son los que planifican, controlan y coordinan. En el Lean, esas funciones se trasladan parcialmente a los equipos de trabajo. Los mandos medios perciben (correctamente) que su rol está siendo transformado, y resisten.</p>
+<h3>Los Números: El Impacto del Lean Cuando Funciona</h3>
+<p>Cuando el Lean se implementa genuinamente:</p>
+<ul><li>Reducción de tiempos de entrega: 50-90%</li><li>Reducción de inventarios: 50-80%</li><li>Mejora de productividad: 30-50%</li><li>Reducción de defectos: 50-90%</li><li>Reducción de espacio requerido: 20-50%</li></ul>
+<p>Danaher Corporation, Wiremold, Lantech, Illinois Tool Works: empresas estadounidenses que implementaron Lean auténtico y transformaron sus industrias son los casos de éxito documentados por Womack y Jones.</p></div>
+</section>
+<section id="ch-7" class="chapter" style="display:none">
+<div class="ch-hero">
+  <div class="ch-emoji">📊</div>
+  <div class="ch-num">Capítulo 8 de 11</div>
+  <h1>VIII. Calidad Total y Six Sigma</h1>
+</div>
+<div class="ch-body"><h2>La Revolución de la Calidad</h2>
+<p>Si el TPS/Lean resolvió el problema de los desperdicios y el flujo, el movimiento de Calidad Total resolvió el problema de la variabilidad y los defectos. Ambas corrientes corrieron en paralelo durante el siglo XX y finalmente convergieron en el Lean Six Sigma de los años 2000s.</p>
+<h3>W. Edwards Deming: El Americano que Salvó a Japón</h3>
+<p>W. Edwards Deming (1900-1993) es una de las figuras más paradójicas de la historia industrial: el estadístico americano al que nadie escuchaba en su propio país, que fue a Japón en 1950 y ayudó a construir la economía industrial más exitosa de la segunda mitad del siglo XX.</p>
+<p><strong>El contexto de 1950:</strong></p>
+<p>Japón necesitaba exportar para sobrevivir y reconstruirse, pero sus productos tenían reputación mundial de ser baratos e inferiores. La frase "Made in Japan" en los años 1940s era sinónimo de mala calidad. El gobierno japonés invitó a Deming, experto en control estadístico de procesos, para asesorar la reconstrucción industrial.</p>
+<p><strong>Lo que Deming enseñó a los líderes japoneses:</strong></p>
+<p>Deming convenció a los máximos directivos de las principales empresas japonesas (no a ingenieros o gerentes medios: a los presidentes y directores) de que:</p>
+<ol><li><strong>La calidad es responsabilidad de la gerencia, no de los trabajadores.</strong> Si hay defectos, es porque el sistema falla, y el sistema es responsabilidad de la gerencia.</li></ol>
+<ol><li><strong>El control estadístico de procesos permite predecir y controlar la variabilidad</strong> antes de que genere defectos, en vez de inspeccionar defectos al final.</li></ol>
+<ol><li><strong>Mejorar la calidad reduce los costos</strong>, no los aumenta. La calidad "gratuita": menos retrabajos, menos desperdicios, menos inspección, menos garantías.</li></ol>
+<p><strong>Los 14 Puntos de Deming:</strong></p>
+<p>Deming formuló 14 principios de gestión que son, hasta hoy, uno de los textos más densos y desafiantes del pensamiento administrativo:</p>
+<ol><li>Crear constancia de propósito para mejorar productos y servicios</li><li>Adoptar la nueva filosofía (no tolerar niveles habituales de errores y defectos)</li><li>Dejar de depender de la inspección masiva para lograr calidad</li><li>Acabar con la práctica de conceder negocios basándose solo en el precio</li><li>Mejorar constantemente el sistema de producción y servicio</li><li>Instituir la capacitación</li><li>Instituir el liderazgo</li><li>Expulsar el miedo</li><li>Derribar barreras entre departamentos</li><li>Eliminar eslóganes y exhortaciones</li><li>Eliminar cuotas de trabajo y dirección por objetivos</li><li>Eliminar barreras al orgullo por el trabajo</li><li>Instituir la educación y el automejoramiento</li><li>Actuar para lograr la transformación</li></ol>
+<p>Los puntos 10 y 11 son especialmente contraintuitivos: Deming argumentaba que los objetivos numéricos arbitrarios ("aumentar la producción 20%") y las campañas de motivación sin cambios sistémicos eran perjudiciales. Generaban presión sin dar los medios para cumplirla.</p>
+<p><strong>El reconocimiento en Japón:</strong> el Premio Deming (establecido por la JUSE —Unión Japonesa de Científicos e Ingenieros— en 1951) es el máximo reconocimiento industrial japonés. Toyota lo ha ganado múltiples veces.</p>
+<p><strong>El reconocimiento tardío en EE.UU.:</strong> Deming fue prácticamente ignorado en su propio país hasta 1980, cuando un documental de NBC ("If Japan Can, Why Can't We?") lo presentó al público americano. Tenía 79 años. En la última década de su vida fue consultor de Ford, GM y otras empresas que finalmente lo escuchaban.</p>
+<h3>Joseph Juran: La Trilogía de la Calidad</h3>
+<p>Joseph Juran (1904-2008, vivió 104 años) complementó a Deming con un enfoque más orientado a la gestión que al análisis estadístico.</p>
+<p><strong>La Trilogía de Calidad de Juran:</strong></p>
+<ol><li><strong>Planificación de la calidad:</strong> definir quiénes son los clientes, sus necesidades, y desarrollar procesos capaces de satisfacerlas</li><li><strong>Control de calidad:</strong> evaluar el desempeño actual, comparar con los objetivos, y actuar sobre las diferencias</li><li><strong>Mejora de la calidad:</strong> identificar oportunidades de mejora específicas y establecer proyectos para realizarlas</li></ol>
+<p><strong>La Regla de Pareto aplicada a la calidad:</strong> Juran popularizó el uso del principio de Pareto (el economista italiano Vilfredo Pareto había observado que el 80% de la tierra italiana pertenecía al 20% de la población) en la gestión de calidad: el 80% de los defectos proviene del 20% de las causas. Focalizarse en ese 20% "vital" vs. el 80% "trivial" es la clave de la mejora eficiente.</p>
+<h3>Kaoru Ishikawa: El Diagrama de Causa-Efecto</h3>
+<p>Kaoru Ishikawa (1915-1989) desarrolló herramientas de calidad accesibles para los trabajadores de planta, no solo para los ingenieros:</p>
+<p><strong>El Diagrama de Ishikawa (Causa-Efecto o "Espina de Pescado"):</strong></p>
+<p>Una herramienta visual para identificar las causas de un problema. El efecto (el defecto) es la "cabeza del pescado". Las principales categorías de causas forman las "espinas": en manufactura, las 4M (Máquina, Método, Material, Mano de obra) o las 6M (agregando Medición y Medio ambiente).</p>
+<p>Para cada categoría, se ramifican causas específicas. El resultado es un mapa visual de todas las hipótesis sobre el origen del problema.</p>
+<p><strong>Los 7 Herramientas de la Calidad de Ishikawa:</strong></p>
+<ol><li>Diagrama de Causa-Efecto</li><li>Diagrama de Pareto</li><li>Histograma</li><li>Gráfica de control (control chart)</li><li>Diagrama de dispersión</li><li>Hoja de verificación (check sheet)</li><li>Estratificación</li></ol>
+<p>Ishikawa argumentó que el 95% de los problemas de calidad en cualquier empresa podían resolverse con estas 7 herramientas simples, sin necesidad de estadística avanzada. Las democratizó para los Círculos de Calidad: grupos voluntarios de trabajadores de planta que se reunían regularmente para analizar y resolver problemas de calidad en su área.</p>
+<h3>Six Sigma: La Calidad como Reducción de Variabilidad</h3>
+<p>Six Sigma nació en <strong>Motorola</strong> en 1986, desarrollado por el ingeniero Bill Smith y impulsado por el CEO Bob Galvin. El nombre viene de la estadística: sigma (σ) es la desviación estándar. "Six Sigma" significa que los defectos ocurren solo cuando el proceso se desvía 6 desviaciones estándar de la media —lo que equivale a <strong>3,4 defectos por millón de oportunidades (DPMO)</strong>.</p>
+<p>Para referencia: un proceso de 3 sigma (el nivel típico antes de Six Sigma) tiene 66.807 DPMO. Six sigma reduciría los defectos en 20.000 veces.</p>
+<p><strong>¿Por qué Motorola?</strong></p>
+<p>En los años 1970s-80s, Motorola perdía mercado en electrónica frente a competidores japoneses que producían con niveles de calidad incomparablemente superiores. Una línea de pagers de Motorola producida en Japón (para el mercado japonés) tenía 1/20 de los defectos de la misma línea producida en EE.UU. con los mismos diseños. El problema era el proceso americano, no el diseño.</p>
+<p><strong>La difusión por General Electric:</strong></p>
+<p>Jack Welch adoptó Six Sigma en GE en 1995 y lo convirtió en el programa de mejora de gestión más famoso de los años 1990s. Para 1998, GE reportaba $750 millones en beneficios anuales atribuibles a Six Sigma. Cientos de empresas copiaron el modelo.</p>
+<p><strong>La metodología DMAIC:</strong></p>
+<p>Six Sigma para proyectos de mejora de procesos existentes sigue el ciclo DMAIC:</p>
+<ul><li><strong>Define (Definir):</strong> ¿Cuál es el problema? ¿Qué quiere el cliente? ¿Cuál es el alcance del proyecto?</li><li><strong>Measure (Medir):</strong> ¿Cuál es el desempeño actual? Recolectar datos baseline sobre el proceso.</li><li><strong>Analyze (Analizar):</strong> ¿Cuáles son las causas raíz del problema? Análisis estadístico.</li><li><strong>Improve (Mejorar):</strong> ¿Qué soluciones eliminan las causas raíz? Implementar y testear.</li><li><strong>Control (Controlar):</strong> ¿Cómo mantenemos los resultados? Estandarizar y monitorear.</li></ul>
+<p><strong>Las Certificaciones Six Sigma:</strong></p>
+<p>El sistema de "belts" (cinturones) tomado del karate:</p>
+<ul><li><strong>White/Yellow Belt:</strong> conocimiento básico, participan en proyectos</li><li><strong>Green Belt:</strong> líderes part-time de proyectos de mejora, 2-3 semanas de training</li><li><strong>Black Belt:</strong> líderes full-time de proyectos complejos, 4 semanas de training + proyecto real</li><li><strong>Master Black Belt:</strong> mentores y coaches de Black Belts, formadores</li><li><strong>Champion:</strong> directivos que patrocinan proyectos y remueven obstáculos</li></ul>
+<h3>Lean Six Sigma: La Convergencia</h3>
+<p>En los años 2000s, las dos corrientes convergieron en <strong>Lean Six Sigma</strong>:</p>
+<ul><li><strong>Lean</strong> ataca los desperdicios y el flujo (velocidad)</li><li><strong>Six Sigma</strong> ataca la variabilidad y los defectos (calidad)</li><li><strong>Lean Six Sigma</strong> aborda ambos simultáneamente</li></ul>
+<p>La secuencia típica: primero simplificar con Lean (eliminar desperdicios que distorsionan la medición), luego estabilizar con Six Sigma (reducir variabilidad del proceso simplificado).</p>
+<p>La estructura organizacional Six Sigma (DMAIC, Belts) provee un framework de gestión de proyectos que puede contener proyectos tanto de tipo Lean como estadístico.</p>
+<p>Esta convergencia es el estado del arte en mejora operacional en 2026.</p></div>
+</section>
+<section id="ch-8" class="chapter" style="display:none">
+<div class="ch-hero">
+  <div class="ch-emoji">🌐</div>
+  <div class="ch-num">Capítulo 9 de 11</div>
+  <h1>IX. Globalización y Producción Moderna</h1>
+</div>
+<div class="ch-body"><h2>El Mundo Como Una Sola Fábrica</h2>
+<p>La caída del Muro de Berlín en 1989 y la integración de China en la economía global desde los años 1980s-90s transformaron la estructura de la producción mundial de manera que ningún modelo anterior había anticipado.</p>
+<h3>China: La Fábrica del Mundo</h3>
+<p>La reforma económica china bajo Deng Xiaoping comenzó en 1978 con las "cuatro modernizaciones" y las Zonas Económicas Especiales (Shenzhen fue la primera, en 1979). El modelo: combinar mano de obra china barata con capital y tecnología occidental, producir en China, exportar al mundo.</p>
+<p><strong>Los números son asombrosos:</strong></p>
+<ul><li>La participación de China en la manufactura mundial pasó de ~3% en 1990 a ~28% en 2020</li><li>China produce el 50% del acero mundial, 65% del cemento, 80% de los paneles solares</li><li>El salario manufacturero promedio en China: $0,50/hora en 1995 → $6/hora en 2023</li></ul>
+<p>La integración de China fue lo que hizo posible la era del consumismo de masas de los años 2000s: precios de electrónica, ropa y bienes de consumo que caían constantemente mientras la calidad mejoraba. El iPhone puede costar $1.000 en vez de $10.000 porque Foxconn en Shenzhen lo ensambla con escala y eficiencia imposibles en EE.UU.</p>
+<h3>Las Cadenas Globales de Suministro: La Desverticalización</h3>
+<p>Si Ford integró verticalmente (todo dentro de la empresa), la globalización llevó a la <strong>desverticalización radical</strong>: cada función se asigna al proveedor más eficiente del mundo, sin importar donde esté.</p>
+<p>Un iPhone típico:</p>
+<ul><li>Diseñado en California</li><li>Chips de memoria: Samsung (Corea del Sur)</li><li>Procesador: TSMC (Taiwan)</li><li>Pantalla OLED: LG/Samsung (Corea del Sur)</li><li>Cámara: Sony (Japón)</li><li>Ensamblaje: Foxconn (China, principalmente Zhengzhou)</li><li>Software: Apple (California)</li></ul>
+<p>Este modelo tiene ventajas obvias (cada componente producido por el más eficiente del mundo) y vulnerabilidades que la pandemia de COVID-19 expuso brutalmente.</p>
+<h3>COVID-19 y la Fragilidad de las Cadenas Globales</h3>
+<p>En 2021, el mundo descubrió en tiempo real el costo de las cadenas de suministro "lean" globales sin inventarios de buffer:</p>
+<ul><li><strong>Semiconductores:</strong> el cierre de fábricas de chips en Taiwan y Corea del Sur por COVID dejó sin suministro a la industria automotriz mundial. Ford perdió $2,5 mil millones en ganancias en 2021 por falta de chips. Un chip de $5 detenía la producción de autos de $50.000.</li><li><strong>Containers de transporte marítimo:</strong> el desequilibrio de flujos globales dejó containers varados en puertos, multiplicando por 10 los costos de flete en 2021-2022.</li><li><strong>Medicamentos:</strong> el 80% de los principios activos farmacéuticos mundiales se producen en China e India. Los países occidentales descubrieron su dependencia en un momento de emergencia sanitaria.</li></ul>
+<p>El resultado: reconfiguración en curso de cadenas de suministro hacia mayor resiliencia (aunque a mayor costo):</p>
+<ul><li><strong>Nearshoring:</strong> traer producción a países cercanos (México para EE.UU., Europa del Este y Norte de África para la UE)</li><li><strong>Friendshoring:</strong> concentrar proveedores en países aliados geopolíticamente</li><li><strong>Redundancia estratégica:</strong> mantener múltiples proveedores de componentes críticos aunque no sean el más barato</li></ul>
+<h3>ERP: El Sistema Nervioso Digital de la Empresa Moderna</h3>
+<p>Los sistemas de <strong>Enterprise Resource Planning (ERP)</strong> integraron digitalmente todos los procesos de una empresa en un único sistema de información: producción, compras, inventarios, ventas, finanzas, RRHH.</p>
+<p><strong>SAP</strong> (fundada en 1972 en Alemania por ex-empleados de IBM) se convirtió en el líder mundial de ERP. El <strong>SAP R/3</strong> (1992) fue el primer ERP cliente-servidor masivo, adoptado por la mayoría de las grandes corporaciones mundiales.</p>
+<p>Lo que un ERP hace posible que antes era imposible:</p>
+<ul><li>Visibilidad en tiempo real del inventario en todas las ubicaciones globales</li><li>Planificación de producción automática basada en demanda y disponibilidad de materiales (MRP - Material Requirements Planning)</li><li>Trazabilidad completa de materiales desde el proveedor hasta el cliente</li><li>Consolidación financiera global instantánea</li></ul>
+<p>El ERP fue la infraestructura tecnológica que hizo posible la globalización de las cadenas de suministro: sin visibilidad digital en tiempo real de miles de proveedores y ubicaciones, la coordinación habría sido imposible.</p>
+<h3>Amazon y la Revolución Logística</h3>
+<p>Amazon (fundada 1994) redefinió completamente las expectativas del consumidor sobre logística. El efecto "Amazon Prime" —entrega en 1-2 días como estándar— obligó a toda la industria minorista y de manufactura a repensar sus cadenas de distribución.</p>
+<p><strong>La innovación logística de Amazon:</strong></p>
+<ul><li>Red de más de 1.000 centros de distribución y fulfillment en el mundo</li><li>Sistemas de picking robótico (robots Kiva, adquiridos en 2012, ahora Amazon Robotics)</li><li>Algoritmos de ubicación predictiva: algoritmos que anticipan la demanda regional y pre-posicionan inventario antes de que los pedidos lleguen</li><li>Última milla: drones, delivery partners, Amazon Flex (trabajadores gig)</li></ul>
+<p>Amazon transformó la logística en una ventaja competitiva de primer orden y creó la expectativa de que "entrega en el mismo día" es posible —obligando a toda la cadena de suministro a comprimirse.</p>
+<h3>La Robótica Industrial: Décadas de Progresión</h3>
+<p>El primer robot industrial fue <strong>Unimate</strong> (1961), instalado en GM para soldar carrocerías de automóviles. Pesaba 2 toneladas, costaba $18.000 (equivalente a varios años de salario obrero) y no tenía sensores.</p>
+<p>La progresión desde entonces:</p>
+<ul><li><strong>1970s-80s:</strong> robots de punto-a-punto para soldadura y pintura. Programados manualmente.</li><li><strong>1990s:</strong> robots de 6 ejes con programación offline. Visión artificial básica.</li><li><strong>2000s:</strong> robots con sensores de fuerza/torque. Colaboración limitada con humanos.</li><li><strong>2010s:</strong> <strong>cobots</strong> (robots colaborativos) —Universal Robots (Dinamarca, 2005) lanzó el primer cobot verdaderamente seguro para trabajar junto a humanos sin jaula de seguridad. El UR5 pesaba 18 kg y podía instalarse en horas.</li><li><strong>2020s:</strong> robots con IA para adaptación a variabilidad (Boston Dynamics Spot inspeccionando plantas; robots de picking de Amazon con visión profunda).</li></ul>
+<p>La densidad robótica mundial (robots por 10.000 trabajadores manufactureros):</p>
+<ul><li>Corea del Sur: 1.000 (primera del mundo)</li><li>Singapur: 670</li><li>Japón: 390</li><li>Alemania: 371</li><li>EE.UU.: 274</li><li>China: 322 (creciendo rapidísimo)</li><li>Argentina/Latinoamérica: ~20-40</li></ul></div>
+</section>
+<section id="ch-9" class="chapter" style="display:none">
+<div class="ch-hero">
+  <div class="ch-emoji">🤖</div>
+  <div class="ch-num">Capítulo 10 de 11</div>
+  <h1>X. Industria 4.0: La Cuarta Revolución</h1>
+</div>
+<div class="ch-body"><h2>La Cuarta Revolución Industrial</h2>
+<p>El término "Industria 4.0" fue acuñado en Alemania en 2011 en la Feria de Hannover, y formalizado como estrategia industrial alemana en 2013. La numeración es deliberada:</p>
+<ul><li>1ª Revolución: vapor y mecanización</li><li>2ª Revolución: electricidad y producción en masa</li><li>3ª Revolución: electrónica, informática y automatización</li><li><strong>4ª Revolución: fusión del mundo físico y digital en sistemas ciberfísicos</strong></li></ul>
+<h3>Las Tecnologías Habilitadoras</h3>
+<p><strong>Internet Industrial de las Cosas (IIoT)</strong></p>
+<p>Sensores embebidos en máquinas, productos y procesos que envían datos en tiempo real a sistemas centrales. Una turbina de GE tiene 20.000 sensores que generan 500 GB de datos por vuelo. Una línea de producción moderna genera terabytes de datos por día.</p>
+<p>El IIoT permite:</p>
+<ul><li><strong>Mantenimiento predictivo:</strong> en vez de mantener por calendario ("cambiar aceite cada 3 meses") o por avería, los sensores detectan las señales precursoras de falla (vibración anormal, temperatura elevada, consumo de energía atípico) y disparan el mantenimiento exactamente cuando es necesario. Siemens reporta reducción del 25% en tiempos de inactividad no planificados.</li></ul>
+<ul><li><strong>Control de calidad en línea:</strong> sensores ópticos y de visión artificial inspeccionan el 100% de las piezas a velocidades imposibles para la vista humana. Bosch detecta defectos de 0,1 mm en líneas de producción a 300 piezas/minuto.</li></ul>
+<ul><li><strong>Trazabilidad total:</strong> cada producto lleva un código QR o RFID que registra en qué máquina fue producido, con qué lote de material, a qué temperatura, por cuánto tiempo. Cuando hay un recall, se puede identificar exactamente cuáles unidades están afectadas.</li></ul>
+<p><strong>Big Data y Analytics Industrial</strong></p>
+<p>El volumen de datos generados por la manufactura moderna solo tiene valor si puede analizarse. Las plataformas de analytics industriales (Predix de GE, MindSphere de Siemens, AWS IoT de Amazon) integran datos de múltiples fuentes y aplican modelos estadísticos y de machine learning para encontrar patrones.</p>
+<p>Ejemplo real: Toyota analizó 1,5 millones de variables de proceso en sus plantas de estampado con ML para predecir fracturas en piezas de chapa. Redujo defectos en 25% sin cambiar ningún parámetro de proceso —solo optimizando la combinación de variables existentes.</p>
+<p><strong>Gemelos Digitales (Digital Twins)</strong></p>
+<p>Un gemelo digital es una réplica virtual exacta de un activo físico (máquina, línea de producción, planta completa) que se actualiza en tiempo real con los datos del gemelo físico. Permite:</p>
+<ul><li>Simular cambios de proceso sin interrumpir la producción real</li><li>Predecir el comportamiento futuro del sistema</li><li>Entrenar operadores en entornos virtuales</li></ul>
+<p><strong>Siemens</strong> tiene gemelos digitales de sus propias fábricas. La fábrica de electrónica de Amberg (Bavaria) tiene un gemelo digital que fue construido en paralelo con la fábrica física — se prueban cambios en el gemelo antes de implementarlos.</p>
+<p><strong>Boeing</strong> usa gemelos digitales en el diseño del 777X: el avión completo existe en formato digital antes de cortar una sola pieza física. Ingenieros en Seattle, Renton y Everett trabajan en el mismo modelo simultáneamente. Se detectaron 738 interferencias de diseño (piezas que se solaparían en el ensamblaje real) en fase digital — corrección infinitamente más barata que en el hangar.</p>
+<p><strong>Inteligencia Artificial y Machine Learning en Manufactura</strong></p>
+<p>Los algoritmos de ML se aplican a problemas manufactureros concretos:</p>
+<ul><li><strong>Computer vision para control de calidad:</strong> BMW usa sistemas de visión con deep learning que inspeccionan carrocerías pintadas detectando defectos de microns — burbujas, rasguños, irregularidades que los inspectores humanos no pueden detectar consistentemente.</li></ul>
+<ul><li><strong>Optimización de schedules de producción:</strong> algoritmos genéticos y de reinforcement learning que resuelven problemas de scheduling con miles de variables (órdenes, máquinas, turnos, mantenimientos programados, plazos) en segundos. Lo que un planificador tardaba días en calcular.</li></ul>
+<ul><li><strong>Detección de anomalías de proceso:</strong> modelos de ML entrenados en miles de horas de operación normal detectan desviaciones que preceden fallas o defectos.</li></ul>
+<p><strong>Ejemplo real — Tesla:</strong></p>
+<p>Las plantas de Tesla (Fremont CA, Giga Berlin, Giga Shanghai) son el caso más documentado de Industria 4.0 automotriz. Tesla captura datos de cada vehículo producido y de cada vehículo en la calle (con consentimiento del usuario) y usa esa información para mejorar tanto la fabricación como el producto.</p>
+<p>El "Gigapress" de Tesla: una prensa de fundición IDRA de 6.000 toneladas que produce la estructura trasera completa del Model Y en una sola pieza de aluminio fundido, reemplazando 70 piezas estampadas y soldadas del diseño convencional. Reducción de 40% en el tiempo de ensamblaje de esa sección.</p>
+<p><strong>Impresión 3D / Manufactura Aditiva</strong></p>
+<p>La manufactura aditiva (construir capa por capa vs. restar material como en el mecanizado) pasó de ser solo para prototipos a producción directa:</p>
+<ul><li><strong>GE Aviation</strong> imprime en 3D boquillas de combustible para motores LEAP. Las boquillas tienen geometría interna imposible de fabricar por mecanizado convencional, pesan 25% menos, y son 5 veces más durables.</li><li><strong>Airbus</strong> usa 3D printing para más de 1.000 piezas distintas en el A350.</li><li><strong>Medicina:</strong> implantes personalizados de titanio (caderas, cráneos, vértebras) diseñados con el TAC del paciente específico.</li></ul>
+<p><strong>Robótica Avanzada y Cobots</strong></p>
+<p>El paradigma está cambiando de robots que reemplazan humanos a robots que <strong>colaboran</strong> con humanos en tareas complementarias:</p>
+<ul><li>El humano aporta: juicio, adaptabilidad, destreza en condiciones no estandarizadas</li><li>El robot aporta: fuerza, precisión, consistencia, resistencia a condiciones ambientales</li></ul>
+<p><strong>Boston Dynamics Spot:</strong> el perro robot que patrulla plantas industriales inspeccionando equipos, midiendo temperaturas con sensores IR, detectando fugas de gas. Las plantas de BP y Chevron lo usan en refinerías.</p>
+<p><strong>Amazon Robotics (ex-Kiva):</strong> más de 750.000 robots móviles en los centros de distribución de Amazon. No reemplazaron a todos los trabajadores: desplazaron a los que caminaban y trajeron los estantes; los humanos todavía hacen el picking (selección de artículos individuales), que sigue siendo más flexible que los robots para variedad de productos.</p>
+<h3>Industria 4.0 en Casos Reales</h3>
+<p><strong>Bosch Rexroth (Lohr am Main, Alemania):</strong> la primera fábrica europea certificada como "Fábrica 4.0 Lighthouse" por el Foro Económico Mundial. Produce 200 variantes diferentes de válvulas hidráulicas en lotes de una unidad. Cada pieza lleva un transponder RFID que le "dice" a cada estación qué operación realizar. La flexibilidad de producción artesanal + la productividad de la manufactura en serie.</p>
+<p><strong>Siemens Amberg:</strong> la planta de electrónica de componentes de automatización más automatizada de Europa. Produce 1.200 productos diferentes con tasa de defectos de 12 ppm (12 defectos por millón). El 75% de las operaciones son automáticas. Datos capturados: 50 millones de datos por día.</p>
+<p><strong>TSMC (Taiwan Semiconductor):</strong> la empresa más crítica de la cadena de valor tecnológica global. Produce los chips de 3nm (nanómetros) más avanzados del mundo. Una sola fábrica (fab) cuesta $20 mil millones de construir. El proceso de fabricación de chips tiene más de 1.000 pasos, con tolerancias de nanómetros, en salas limpias donde el aire tiene menos de 1 partícula por metro cúbico.</p>
+<h3>El Debate: ¿Industria 4.0 Destruye Empleo?</h3>
+<p>El miedo al desempleo tecnológico no es nuevo (los Luddistas de 1811 lo vivieron), pero la escala potencial de la automatización IA es sin precedentes.</p>
+<p><strong>Los estudios de Frey y Osborne (Oxford, 2013):</strong> el 47% de los empleos americanos son "altamente susceptibles" a la automatización en las próximas décadas. Este estudio generó alarma generalizada.</p>
+<p><strong>Los estudios posteriores matizaron:</strong> no son empleos enteros los que se automatizan, sino tareas dentro de empleos. Las ocupaciones que combinan tareas rutinarias con interacción humana, creatividad, y adaptabilidad a contextos no estándar son más resistentes a la automatización.</p>
+<p><strong>La evidencia histórica:</strong> cada ola de automatización de los últimos 200 años destruyó empleos en sectores específicos y creó más empleos en sectores nuevos. La pregunta es si la velocidad del cambio en esta ola da tiempo suficiente para la reconversión.</p>
+<p>Lo que es claro: las habilidades que el Ingeniero Industrial necesita en 2026 son fundamentalmente diferentes a las de 1990.</p></div>
+</section>
+<section id="ch-10" class="chapter" style="display:none">
+<div class="ch-hero">
+  <div class="ch-emoji">🚀</div>
+  <div class="ch-num">Capítulo 11 de 11</div>
+  <h1>XI. El Futuro: IA, Sostenibilidad y el Rol del Ingeniero</h1>
+</div>
+<div class="ch-body"><h2>La Industria del Futuro</h2>
+<p>Estamos en el punto de inflexión de la mayor transformación industrial desde la Revolución Industrial del siglo XVIII. La convergencia de IA generativa, robótica avanzada, presiones de sostenibilidad y reconfiguración geopolítica de las cadenas de suministro está redefiniendo qué significa fabricar algo.</p>
+<h3>IA Generativa en la Industria</h3>
+<p>Los modelos de lenguaje grandes (GPT-4, Claude, Gemini) y los modelos de difusión empiezan a penetrar la manufactura en funciones específicas:</p>
+<p><strong>Diseño asistido por IA:</strong> en vez de partir de una hoja en blanco, los ingenieros dan parámetros al sistema (peso máximo, material, carga, restricciones geométricas) y la IA genera cientos de diseños alternativos optimizados. <strong>Diseño Generativo</strong> (implementado en Autodesk Fusion 360, Siemens NX): la pieza final tiene formas orgánicas, imposibles de imaginar manualmente, que minimizan el material usado mientras maximizan la resistencia.</p>
+<p><strong>Programación de robots por demostración:</strong> en vez de programar robots línea por línea de código, el operador "demuestra" la tarea manualmente (moviendo el brazo robot) y la IA aprende la secuencia y la generaliza.</p>
+<p><strong>Asistentes de mantenimiento:</strong> un técnico frente a una máquina desconocida puede usar gafas AR con IA y recibir instrucciones paso a paso de diagnóstico y reparación en tiempo real, consultando manuales, historial de la máquina y casos similares.</p>
+<p><strong>Planificación de producción con LLMs:</strong> interfaces en lenguaje natural para los sistemas de planificación ("¿qué pasa con el schedule si la máquina 5 cae mañana?" → el sistema recalcula y explica en lenguaje natural).</p>
+<h3>Sostenibilidad: La Nueva Restricción de Diseño</h3>
+<p>La emergencia climática está convirtiéndose en una restricción de ingeniería de igual peso que el costo o la calidad. Los acuerdos de París, el Acuerdo Verde Europeo (Green Deal), y las regulaciones de emisiones están forzando a la industria manufacturera a descarbonizarse.</p>
+<p><strong>Economía Circular:</strong> reemplazar el modelo lineal (extraer → producir → usar → desechar) por uno circular donde los materiales al fin de vida de un producto se convierten en insumo del siguiente:</p>
+<ul><li><strong>Remanufactura:</strong> reconstruir productos usados (motores, transmisiones, electrónica) al estándar de nuevos. Caterpillar remanufactura más de 2 millones de componentes por año, con 85% menos de energía y 80% menos de material que producir nuevo.</li><li><strong>Diseño para el desmontaje:</strong> productos diseñados desde el inicio para ser desarmados fácilmente al fin de su vida, separando materiales para reciclaje.</li><li><strong>Material as a Service:</strong> en vez de vender un motor, el fabricante lo alquila y es responsable de su mantenimiento y retirada al fin de vida.</li></ul>
+<p><strong>Descarbonización de la industria pesada:</strong></p>
+<ul><li><strong>Acero verde:</strong> fabricar acero con hidrógeno verde en vez de carbón de coque. SSAB (Suecia) produjo las primeras toneladas de acero "libre de fósiles" en 2021 para Volvo. El acero verde cuesta hoy 2-3 veces el acero convencional.</li><li><strong>Cemento descarbonizado:</strong> el cemento genera el 8% de las emisiones globales de CO2. Alternativas como el cemento de geopolímero o la captura de CO2 en la producción están en desarrollo.</li><li><strong>Electrificación de procesos de calor industrial:</strong> los hornos industriales de gas siendo reemplazados por hornos eléctricos alimentados con renovables.</li></ul>
+<h3>Nearshoring y la Reconfiguración Geopolítica</h3>
+<p>La guerra en Ucrania (2022), las tensiones EE.UU.-China, y la experiencia COVID aceleraron una tendencia de relocalización de manufactura estratégica:</p>
+<ul><li>Subsidios masivos: el <strong>CHIPS Act</strong> americano (2022, $280 mil millones) financia la construcción de fábricas de semiconductores en EE.UU. TSMC está construyendo en Arizona ($40 mil millones de inversión). Intel en Ohio ($20 mil millones). Samsung en Texas.</li><li>México como hub de nearshoring para EE.UU.: inversión manufacturera en México creció 35% en 2023. Plantas de Tesla en Monterrey, de BMW en San Luis Potosí, de NVIDIA en Guadalajara.</li><li>Europa del Este y Norte de África para la UE: Polonia, Rumania, Marruecos absorbiendo manufactura que salía de China.</li></ul>
+<h3>El Rol del Ingeniero Industrial en 2026</h3>
+<p>El ingeniero industrial comenzó como cronometrador de tiempos (Taylor), se convirtió en diseñador de flujos de producción (Ford/TPS), y evolucionó en experto en mejora continua y calidad (Lean/Six Sigma). En 2026, el perfil es más complejo:</p>
+<p><strong>Habilidades técnicas que se mantienen:</strong></p>
+<ul><li>Análisis de procesos y eliminación de desperdicios (Lean sigue siendo el framework central)</li><li>Estadística e interpretación de datos</li><li>Gestión de proyectos de mejora (DMAIC, A3, Kaizen events)</li><li>Comprensión de sistemas logísticos y cadenas de suministro</li></ul>
+<p><strong>Habilidades nuevas que se vuelven centrales:</strong></p>
+<ul><li><strong>Análisis de datos e IA:</strong> Python/R para análisis de datos de proceso, machine learning básico para aplicaciones predictivas, comprensión de arquitecturas de IA</li><li><strong>Gemelos digitales y simulación:</strong> usar software de simulación (Arena, Simul8, AnyLogic) para evaluar cambios antes de implementarlos</li><li><strong>Ciberseguridad industrial:</strong> las plantas conectadas a internet son vulnerables a ciberataques. El ataque al oleoducto Colonial Pipeline (2021, ransomware que detuvo el mayor sistema de oleoductos de EE.UU.) mostró el riesgo</li><li><strong>Sostenibilidad como métrica:</strong> carbon footprint, LCA (Life Cycle Assessment), huella hídrica como KPIs de proceso junto a la productividad y calidad</li><li><strong>Gestión del cambio y liderazgo:</strong> la implementación de tecnologías 4.0 falla más por resistencia organizacional que por limitaciones técnicas</li></ul>
+<p><strong>Lo que no cambia:</strong></p>
+<p>El ingeniero industrial sigue siendo fundamentalmente alguien que hace la pregunta de Adam Smith: ¿cómo organizamos el trabajo para crear más valor con menos recursos? Las herramientas cambian. La pregunta permanece.</p>
+<p><strong>La visión sistémica como diferencial:</strong> en un mundo de especialistas en ML, en robótica, en sostenibilidad, el ingeniero industrial que puede ver el sistema completo —la interacción entre personas, procesos, tecnología, proveedores y clientes— y optimizarlo como un todo integrado, tiene un rol insustituible.</p>
+<p>---</p>
+<h2>Síntesis: 300 Años en Una Mirada</h2>
+<div class="tbl-wrap"><table><thead><tr><th>Era</th><th>Problema Central</th><th>Solución</th><th>Figura Clave</th></tr></thead><tbody>
+<tr><td>Artesanal (~hasta 1760)</td><td>Producción lenta, cara</td><td>División del trabajo</td><td>Adam Smith</td></tr>
+<tr><td>1ª Rev. Industrial (1760-1870)</td><td>Mecanización, escala</td><td>Máquina de vapor, fábrica</td><td>Watt, Arkwright</td></tr>
+<tr><td>Taylorismo (1880-1920)</td><td>Holgazanería, ineficiencia</td><td>Administración científica</td><td>Taylor</td></tr>
+<tr><td>Fordismo (1910-1970)</td><td>Volumen, accesibilidad</td><td>Línea de montaje, estandarización</td><td>Ford</td></tr>
+<tr><td>TPS/Lean (1950-presente)</td><td>Desperdicios, rigidez</td><td>Flujo, pull, mejora continua</td><td>Ohno, Womack</td></tr>
+<tr><td>Calidad Total (1950-presente)</td><td>Defectos, variabilidad</td><td>Control estadístico, Six Sigma</td><td>Deming, Juran</td></tr>
+<tr><td>Globalización (1980-presente)</td><td>Escala global</td><td>Cadenas globales, ERP</td><td>—</td></tr>
+<tr><td>Industria 4.0 (2011-presente)</td><td>Datos, complejidad</td><td>IIoT, IA, gemelos digitales</td><td>—</td></tr>
+<tr><td>Futuro (2025+)</td><td>Sostenibilidad, IA</td><td>Economía circular, IA generativa</td><td>—</td></tr>
+</tbody></table></div>
+<p>La historia de la ingeniería industrial es la historia de la humanidad resolviendo el problema de cómo crear más con menos — más valor, menos tiempo, menos recursos, menos desperdicios. Cada era respondió al límite de la anterior. La próxima responderá a los límites de la nuestra.</p></div>
+</section>
+</div>
+  <div id="footnav">
+    <button class="fn-btn" id="prev-btn" onclick="prevChapter()" disabled>← Anterior</button>
+    <div class="dots" id="dots-container"></div>
+    <button class="fn-btn" id="next-btn" onclick="nextChapter()">Siguiente →</button>
+  </div>
+</div>
+<script>
+const N = 11;
+const emojis = ['🏺', '📖', '⚙️', '⏱️', '🚗', '🎌', '🌊', '📊', '🌐', '🤖', '🚀'];
+const titles = ['I. El Origen: Producción Artesanal y Gremios', 'II. Adam Smith y la División del Trabajo', 'III. Revolución Industrial: La Ruptura del Mundo', 'IV. Taylor y la Administración Científica', 'V. Ford y la Producción en Masa', 'VI. Toyota y el TPS: La Revolución Silenciosa', 'VII. Lean Manufacturing: El TPS para el Mundo', 'VIII. Calidad Total y Six Sigma', 'IX. Globalización y Producción Moderna', 'X. Industria 4.0: La Cuarta Revolución', 'XI. El Futuro: IA, Sostenibilidad y el Rol del Ingeniero'];
+let cur = 0;
+
+function buildDots() {
+  const dc = document.getElementById('dots-container');
+  dc.innerHTML = '';
+  for (let i=0;i<N;i++) {
+    const d = document.createElement('button');
+    d.className = 'dot' + (i===cur?' active':'');
+    d.onclick = () => showChapter(i);
+    dc.appendChild(d);
+  }
+}
+
+function showChapter(i) {
+  // hide cover if showing
+  const cover = document.getElementById('ch-cover');
+  if(cover) cover.style.display='none';
+  if(cur >= 0) {
+    const prevEl = document.getElementById('ch-'+cur);
+    if(prevEl) prevEl.style.display='none';
+    const prevNav = document.getElementById('nav-'+cur);
+    if(prevNav) prevNav.classList.remove('active');
+  }
+  cur = i;
+  document.getElementById('ch-'+cur).style.display='block';
+  const navEl = document.getElementById('nav-'+cur);
+  if(navEl) { navEl.classList.add('active'); navEl.scrollIntoView({block:'nearest'}); }
+  document.getElementById('content').scrollTo({top:0,behavior:'smooth'});
+  document.getElementById('top-chapter').textContent = emojis[cur] + ' Cap. '+(cur+1)+' de '+N;
+  document.getElementById('prev-btn').disabled = cur===0;
+  document.getElementById('next-btn').disabled = cur===N-1;
+  buildDots();
+}
+
+function prevChapter() { if(cur>0) showChapter(cur-1); }
+function nextChapter() { if(cur<N-1) showChapter(cur+1); }
+
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  sb.classList.toggle('closed');
+  document.getElementById('toggle-btn').textContent = sb.classList.contains('closed') ? '☰' : '✕';
+}
+
+// init: show cover
+cur = -1;
+buildDots();
+// clicking any index item calls showChapter directly
+</script>
+</body>
+</html>
